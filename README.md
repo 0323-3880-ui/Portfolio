@@ -49,7 +49,7 @@ SQLite is the default local database. To retain or use the existing MySQL databa
 
 ## Deployment
 
-Set `DJANGO_ENV=production`, `DJANGO_DEBUG=false`, `DJANGO_ALLOWED_HOSTS`, and `CSRF_TRUSTED_ORIGINS`. Terminate HTTPS at the reverse proxy, set `TRUST_X_FORWARDED_PROTO=true` only when that proxy sets `X-Forwarded-Proto`, then run:
+Set `DJANGO_ENV=production`, `DJANGO_DEBUG=false`, `DJANGO_ALLOWED_HOSTS`, and `CSRF_TRUSTED_ORIGINS`. On Vercel, the active deployment hostname is accepted automatically through `VERCEL_URL`; add any custom domain explicitly to both host-related variables. Terminate HTTPS at the reverse proxy, set `TRUST_X_FORWARDED_PROTO=true` only when that proxy sets `X-Forwarded-Proto`, then run:
 
 ```text
 python manage.py migrate

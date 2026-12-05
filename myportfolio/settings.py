@@ -24,21 +24,26 @@ def env_list(name: str, default: str = "") -> list[str]:
 
 
 ENVIRONMENT = os.getenv("DJANGO_ENV", "development").lower()
-DEBUG = os.getenv("DEBUG", "False").lower() == "true"
+DEBUG = env_bool("DJANGO_DEBUG", default=env_bool("DEBUG"))
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set. Copy .env.example to .env for local development.")
 
+default_hosts = "localhost,127.0.0.1,[::1]" if DEBUG else ""
 ALLOWED_HOSTS = env_list(
     "DJANGO_ALLOWED_HOSTS",
-    "localhost,127.0.0.1,[::1],portfolio-9qig.vercel.app"
+    default_hosts,
 )
+
+# Vercel provides the exact hostname for the active deployment. Adding only
+# that host supports production and preview URLs without a broad *.vercel.app
+# wildcard. Custom domains still belong in DJANGO_ALLOWED_HOSTS.
+vercel_host = os.getenv("VERCEL_URL", "").strip().removeprefix("https://").removeprefix("http://").split("/")[0]
+if vercel_host and vercel_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(vercel_host)
+
 if not DEBUG and not ALLOWED_HOSTS:
     raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must be set when DJANGO_DEBUG is false.")
-
-CSRF_TRUSTED_ORIGINS = [
-    'https://portfolio-9qig.vercel.app',
-]
 
 SITE_NAME = os.getenv("SITE_NAME", "Aguiluz's Portfolio")
 SITE_OWNER = os.getenv("SITE_OWNER", "Aguiluz's Portfolio")

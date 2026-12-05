@@ -1,0 +1,23 @@
+from django.conf import settings
+from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import include, path
+from two_factor.admin import AdminSiteOTPRequired
+from two_factor.urls import urlpatterns as two_factor_urlpatterns
+
+
+# Keep third-party registrations on Django's default admin instance, then make
+# that instance OTP-aware. Password-only staff sessions cannot access /admin/.
+admin.site.__class__ = AdminSiteOTPRequired
+admin.site.site_header = "Portfolio administration"
+admin.site.site_title = "Portfolio admin"
+admin.site.index_title = "Content management"
+
+urlpatterns = [
+    path("", include(two_factor_urlpatterns)),
+    path("admin/", admin.site.urls),
+    path("", include("core.urls")),
+]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

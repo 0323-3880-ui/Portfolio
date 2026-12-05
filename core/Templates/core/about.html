@@ -1,0 +1,39 @@
+{% extends 'core/base.html' %}
+
+{% block title %}About Me | {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+    <div class="container page-intro-grid">
+        <div class="page-intro-copy">
+            <p class="eyebrow">About me / 02</p>
+            <h1>Turning ideas into<br>practical solutions.</h1>
+            <p>I am a fourth-year Bachelor of Science in Information Technology student with an interest in software development and multimedia production. I enjoy exploring how technology works, understanding problems, and building solutions that make tasks easier and more efficient.</p>
+        </div>
+        <aside class="intro-detail" aria-label="About me overview">
+            <span class="intro-detail-number">02</span>
+            <div>
+                <p class="intro-detail-label">The approach</p>
+                <p>Learn continuously, think critically, experiment with ideas, and build solutions with purpose.</p>
+            </div>
+        </aside>
+    </div>
+</section>
+<section class="section section-muted">
+    <div class="container two-column">
+        <div><p class="eyebrow">The approach</p><h2>Technology, creativity, and continuous learning.</h2></div>
+        <div class="prose">
+            <p>Through academic projects, independent learning, and freelance experience, I have developed skills in full-stack development, database management, cloud deployment, and video editing.</p>
+            <p>I believe that every project is an opportunity to learn something new, improve my abilities, and turn ideas into something useful.</p>
+            <a class="text-link" href="{% url 'projects' %}">Explore selected work <span aria-hidden="true">-&gt;</span></a>
+        </div>
+    </div>
+</section>
+<section class="section section-muted">
+    <div class="container profile-grid">
+        <article class="profile-card"><p class="eyebrow">01 / Mindset</p><h2>Curious by nature.</h2><p>I enjoy learning new technologies, exploring different approaches, and understanding how things work behind the scenes.</p></article>
+        <article class="profile-card"><p class="eyebrow">02 / Process</p><h2>Build with intention.</h2><p>I approach projects by understanding their requirements, planning the structure, developing the solution, and testing its functionality.</p></article>
+        <article class="profile-card"><p class="eyebrow">03 / Growth</p><h2>Always improving.</h2><p>I value feedback, experimentation, and continuous learning as ways to improve both my technical and creative abilities.</p></article>
+    </div>
+</section>
+{% endblock %}

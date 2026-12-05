@@ -1,0 +1,3 @@
+{% extends 'core/base.html' %}
+{% block title %}Request unavailable — {{ site_name }}{% endblock %}
+{% block content %}<section class="error-page section"><div class="container narrow"><p class="eyebrow">400</p><h1>That request could not be understood.</h1><p>Please check the address and try again.</p><a class="button" href="{% url 'home' %}">Return home</a></div></section>{% endblock %}

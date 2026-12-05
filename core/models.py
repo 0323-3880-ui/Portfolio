@@ -1,0 +1,101 @@
+from pathlib import Path
+
+from django.core.exceptions import ValidationError
+from django.core.validators import URLValidator
+from django.db import models
+
+
+def validate_upload(file, *, extensions: set[str], max_size: int, label: str) -> None:
+    """Reject oversized or unexpected admin uploads before they are stored."""
+    extension = Path(file.name).suffix.lower()
+    if extension not in extensions:
+        allowed = ", ".join(sorted(extensions))
+        raise ValidationError(f"{label} must use one of: {allowed}.")
+    if file.size > max_size:
+        raise ValidationError(f"{label} must be smaller than {max_size // (1024 * 1024)} MB.")
+
+
+def validate_project_video(file) -> None:
+    validate_upload(file, extensions={".mp4", ".webm"}, max_size=50 * 1024 * 1024, label="Project media")
+
+
+def validate_credential_image(file) -> None:
+    validate_upload(file, extensions={".jpg", ".jpeg", ".png", ".webp"}, max_size=5 * 1024 * 1024, label="Credential image")
+
+
+def project_image_upload_to(instance, filename: str) -> str:
+    """Keep a project's gallery files together without trusting client paths."""
+    return f"projects/gallery/{instance.project_id or 'new'}/{filename}"
+
+
+class PortfolioItem(models.Model):
+    title = models.CharField(max_length=100)
+    description = models.TextField(max_length=250)
+    link = models.URLField(validators=[URLValidator(schemes=["http", "https"])])
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        abstract = True
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class Project(PortfolioItem):
+    class Category(models.TextChoices):
+        DEVELOPMENT = "development", "Development"
+        VIDEO_EDITING = "video-editing", "Video editing"
+
+    category = models.CharField(
+        max_length=20,
+        choices=Category.choices,
+        default=Category.DEVELOPMENT,
+        db_index=True,
+        help_text="Choose where this project appears in the public work collection.",
+    )
+    link = models.URLField(
+        blank=True,
+        validators=[URLValidator(schemes=["http", "https"])],
+        help_text="Optional link to the live project or repository.",
+    )
+    thumbnail = models.ImageField(
+        upload_to="projects/thumbnails/%Y/%m/",
+        blank=True,
+        validators=[validate_credential_image],
+        help_text="Project cover image (JPG, PNG, or WebP; up to 5 MB).",
+    )
+    file = models.FileField(
+        upload_to="projects/%Y/%m/",
+        blank=True,
+        validators=[validate_project_video],
+        help_text="Optional MP4 or WebM video, up to 50 MB.",
+    )
+
+
+class ProjectImage(models.Model):
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="images")
+    image = models.ImageField(
+        upload_to=project_image_upload_to,
+        validators=[validate_credential_image],
+        help_text="JPG, PNG, or WebP image, up to 5 MB.",
+    )
+    title = models.CharField(max_length=100, blank=True, help_text="Optional label for this screen or page.")
+    description = models.TextField(max_length=500, help_text="Describe this screen, page, or design decision.")
+    position = models.PositiveSmallIntegerField(default=0, help_text="Lower numbers appear first.")
+
+    class Meta:
+        ordering = ["position", "id"]
+        verbose_name = "project image"
+        verbose_name_plural = "project images"
+
+    def __str__(self) -> str:
+        return f"{self.project.title}: {self.title or 'Image'}"
+
+
+class Credentials(PortfolioItem):
+    image = models.ImageField(
+        upload_to="credentials/%Y/%m/",
+        validators=[validate_credential_image],
+        help_text="JPG, PNG, or WebP image, up to 5 MB.",
+    )

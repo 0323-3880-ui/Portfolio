@@ -1,0 +1,101 @@
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.exceptions import ValidationError
+from django.test import TestCase
+from django.urls import reverse
+from urllib.parse import parse_qs, urlparse
+
+from .models import Credentials, Project
+
+
+class PortfolioPageTests(TestCase):
+    def test_public_pages_and_discovery_files_are_available(self):
+        for name in ("home", "projects", "about", "profile", "credentials", "robots", "sitemap"):
+            response = self.client.get(reverse(name))
+            self.assertEqual(response.status_code, 200, name)
+
+    def test_projects_page_renders_saved_project_safely(self):
+        project = Project.objects.create(
+            title="Example project",
+            description="A concise project summary.",
+            link="https://example.com/project",
+        )
+        response = self.client.get(reverse("projects"))
+        self.assertContains(response, project.title)
+        self.assertContains(response, reverse("project_detail", args=[project.pk]))
+
+        detail_response = self.client.get(reverse("project_detail", args=[project.pk]))
+        self.assertEqual(detail_response.status_code, 200)
+        self.assertContains(detail_response, 'rel="noopener noreferrer"')
+
+    def test_projects_can_be_filtered_by_collection(self):
+        development_project = Project.objects.create(
+            title="Development case study",
+            description="A development project.",
+            link="https://example.com/development",
+            category=Project.Category.DEVELOPMENT,
+        )
+        video_project = Project.objects.create(
+            title="Video edit reel",
+            description="A video editing project.",
+            link="https://example.com/video",
+            category=Project.Category.VIDEO_EDITING,
+        )
+
+        response = self.client.get(f"{reverse('projects')}?category=video-editing")
+
+        self.assertContains(response, video_project.title)
+        self.assertNotContains(response, development_project.title)
+        self.assertContains(response, 'aria-current="page"')
+
+    def test_security_headers_are_present(self):
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(response.headers["X-Frame-Options"], "DENY")
+
+
+class AdminSecurityTests(TestCase):
+    def test_admin_login_redirects_to_the_two_factor_flow(self):
+        response = self.client.get(reverse("admin:index"))
+
+        self.assertEqual(response.status_code, 302)
+        admin_login = urlparse(response["Location"])
+        self.assertEqual(admin_login.path, reverse("admin:login"))
+
+        login_response = self.client.get(response["Location"])
+        self.assertEqual(login_response.status_code, 302)
+        two_factor_login = urlparse(login_response["Location"])
+        self.assertEqual(two_factor_login.path, reverse("two_factor:login"))
+        self.assertEqual(parse_qs(two_factor_login.query)["next"], [reverse("admin:index")])
+
+    def test_orm_treats_injection_syntax_as_data(self):
+        Project.objects.create(
+            title="Safe project",
+            description="A normal record.",
+            link="https://example.com/safe",
+        )
+
+        # QuerySet values are bound by Django's database layer; this text must
+        # never turn into SQL syntax or match the record above.
+        self.assertFalse(Project.objects.filter(title="' OR 1=1 --").exists())
+
+
+class UploadValidationTests(TestCase):
+    def test_project_rejects_an_unapproved_file_extension(self):
+        project = Project(
+            title="Unsafe upload",
+            description="This must not be accepted.",
+            link="https://example.com",
+            file=SimpleUploadedFile("payload.exe", b"not a video"),
+        )
+        with self.assertRaises(ValidationError):
+            project.full_clean()
+
+    def test_credential_rejects_an_unapproved_image_extension(self):
+        credential = Credentials(
+            title="Unsafe image",
+            description="This must not be accepted.",
+            link="https://example.com",
+            image=SimpleUploadedFile("payload.svg", b"<svg></svg>", content_type="image/svg+xml"),
+        )
+        with self.assertRaises(ValidationError):
+            credential.full_clean()

@@ -1,0 +1,60 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{ site_owner }}'s portfolio: selected work, credentials, and professional profile.">
+    <meta name="theme-color" content="#020605">
+    <link rel="canonical" href="{{ site_url }}{{ request.path }}">
+    <link rel="stylesheet" href="{% static 'core/css/site.css' %}?v=15">
+    <script src="{% static 'core/js/navigation.js' %}?v=4" defer></script>
+    <script src="{% static 'core/js/motion.js' %}?v=1" defer></script>
+    <title>{% block title %}{{ site_name }}{% endblock %}</title>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <div class="scroll-progress" aria-hidden="true"><span></span></div>
+    <div class="pointer-glow" aria-hidden="true"></div>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+        <div class="container nav-wrap">
+            <a class="brand" href="{% url 'home' %}" aria-label="{{ site_name }} home">
+                <span class="brand-mark" aria-hidden="true">/</span>
+                <span>{{ site_owner }}</span>
+            </a>
+            <div class="desktop-nav">
+                <p class="site-role">{{ site_role }}</p>
+                <span class="availability"><i aria-hidden="true"></i> Available for select work</span>
+            </div>
+            <nav aria-label="Primary navigation">
+                <ul class="nav-list">
+                    <li><a {% if request.resolver_match.url_name == 'projects' %}aria-current="page"{% endif %} href="{% url 'projects' %}">Work</a></li>
+                    <li><a {% if request.resolver_match.url_name == 'about' %}aria-current="page"{% endif %} href="{% url 'about' %}">About Me</a></li>
+                    <li><a {% if request.resolver_match.url_name == 'credentials' %}aria-current="page"{% endif %} href="{% url 'credentials' %}">Credentials</a></li>
+                    <li><a {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %} href="{% url 'profile' %}">Profile</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    <main id="main-content">
+        {% block content %}{% endblock %}
+    </main>
+    <nav class="hero-nav" aria-label="Floating portfolio navigation">
+        <a {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %} href="{% url 'home' %}">Home</a>
+        <a {% if request.resolver_match.url_name == 'about' %}aria-current="page"{% endif %} href="{% url 'about' %}">About Me</a>
+        <a {% if request.resolver_match.url_name == 'projects' %}aria-current="page"{% endif %} href="{% url 'projects' %}">Work</a>
+        <a {% if request.resolver_match.url_name == 'credentials' %}aria-current="page"{% endif %} href="{% url 'credentials' %}">Credentials</a>
+        <a {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %} href="{% url 'profile' %}">Profile <span aria-hidden="true">NE</span></a>
+    </nav>
+    <footer class="site-footer">
+        <div class="container footer-wrap">
+            <p>(c) {% now "Y" %} {{ site_owner }}. Built with care.</p>
+            <div class="footer-links">
+                <a href="{% url 'sitemap' %}">Sitemap</a>
+                <a href="{% url 'admin:index' %}">Admin</a>
+            </div>
+        </div>
+    </footer>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

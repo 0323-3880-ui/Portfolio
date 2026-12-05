@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ project.title }} | {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="project-detail-hero">
+    <div class="container project-detail-grid">
+        <div>
+            <a class="back-link" href="{% url 'projects' %}"><span aria-hidden="true">&larr;</span> All projects</a>
+            <p class="eyebrow">Case study</p>
+            <h1>{{ project.title }}</h1>
+            <p class="project-detail-summary">{{ project.description }}</p>
+            {% if project.link %}<a class="button button-secondary" href="{{ project.link }}" target="_blank" rel="noopener noreferrer">Visit live project <span aria-hidden="true">NE</span><span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
+        </div>
+        <aside class="project-detail-side">
+            <span>{{ images|length|stringformat:'02d' }}</span>
+            <p>screens in this project gallery</p>
+        </aside>
+    </div>
+</section>
+<section class="section section-muted project-gallery-section">
+    <div class="container">
+        {% if images %}
+            <div class="gallery-grid" data-gallery>
+                {% for project_image in images %}
+                    <button class="gallery-card" type="button" data-gallery-item data-index="{{ forloop.counter0 }}" data-src="{{ project_image.image.url }}" data-alt="{{ project_image.title|default:project.title }}" data-title="{{ project_image.title|default:'Project screen' }}" data-description="{{ project_image.description }}">
+                        <img src="{{ project_image.image.url }}" alt="{{ project_image.title|default:project.title }}" loading="lazy">
+                        <span class="gallery-card-overlay"><span>Screen {{ forloop.counter|stringformat:'02d' }}</span><b>View</b></span>
+                    </button>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state"><h2>Gallery coming soon.</h2><p>The project overview is ready; detailed screens will be added shortly.</p></div>
+        {% endif %}
+    </div>
+</section>
+
+<dialog class="gallery-dialog" data-gallery-dialog aria-labelledby="gallery-dialog-title">
+    <div class="gallery-dialog-shell">
+        <button class="gallery-close" type="button" data-gallery-close aria-label="Close image viewer">&times;</button>
+        <button class="gallery-arrow gallery-previous" type="button" data-gallery-previous aria-label="View previous image">&larr;</button>
+        <div class="gallery-dialog-image"><img data-gallery-active-image src="" alt=""></div>
+        <div class="gallery-dialog-copy">
+            <p class="eyebrow" data-gallery-count>Screen 01</p>
+            <h2 id="gallery-dialog-title" data-gallery-title>Project screen</h2>
+            <p data-gallery-description></p>
+            <p class="gallery-keyboard-hint">Use the arrow keys to move between screens.</p>
+        </div>
+        <button class="gallery-arrow gallery-next" type="button" data-gallery-next aria-label="View next image">&rarr;</button>
+    </div>
+</dialog>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'core/js/gallery.js' %}?v=1" defer></script>
+{% endblock %}

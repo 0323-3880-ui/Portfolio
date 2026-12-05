@@ -1,0 +1,3 @@
+-r requirements.txt
+# Install this only when DB_ENGINE=mysql. It may require MySQL client build tools.
+mysqlclient>=2.2,<3.0

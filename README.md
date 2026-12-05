@@ -49,7 +49,7 @@ SQLite is the default local database. To retain or use the existing MySQL databa
 
 ## Deployment
 
-Set `DJANGO_ENV=production`, `DJANGO_DEBUG=false`, `DJANGO_ALLOWED_HOSTS`, and `CSRF_TRUSTED_ORIGINS`. On Vercel, the active deployment hostname is accepted automatically through `VERCEL_URL`; add any custom domain explicitly to both host-related variables. Terminate HTTPS at the reverse proxy, set `TRUST_X_FORWARDED_PROTO=true` only when that proxy sets `X-Forwarded-Proto`, then run:
+Set `DJANGO_ENV=production`, `DJANGO_DEBUG=false`, `DJANGO_ALLOWED_HOSTS`, and `CSRF_TRUSTED_ORIGINS`. On Vercel, create a managed PostgreSQL database (the Neon Marketplace integration is suitable) and connect it to this project. It provides `DATABASE_URL` for requests and normally `DATABASE_URL_UNPOOLED` for migrations. SQLite is for local development only and cannot be used by a Vercel Function. On Vercel, the active deployment hostname is accepted automatically through `VERCEL_URL`; add any custom domain explicitly to both host-related variables. Terminate HTTPS at the reverse proxy, set `TRUST_X_FORWARDED_PROTO=true` only when that proxy sets `X-Forwarded-Proto`, then run:
 
 ```text
 python manage.py migrate

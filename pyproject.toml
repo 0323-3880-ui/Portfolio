@@ -1,0 +1,5 @@
+[tool.vercel.scripts]
+# Use Neon's direct connection for schema changes. The running application keeps
+# DATABASE_URL, which may be a pooled connection. The test prevents a deployment
+# that would silently fall back to non-persistent SQLite on Vercel.
+build = 'test -n "$DATABASE_URL_UNPOOLED$DATABASE_URL$POSTGRES_URL" && DATABASE_URL="${DATABASE_URL_UNPOOLED:-${DATABASE_URL:-$POSTGRES_URL}}" python manage.py migrate --noinput'

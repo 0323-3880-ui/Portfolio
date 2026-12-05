@@ -6,6 +6,7 @@ in source control. See ``.env.example`` for the available settings.
 
 import os
 from pathlib import Path
+from urllib.parse import parse_qsl, unquote, urlparse
 
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
@@ -99,9 +100,41 @@ TEMPLATES = [
 WSGI_APPLICATION = "myportfolio.wsgi.application"
 ASGI_APPLICATION = "myportfolio.asgi.application"
 
-# SQLite is intentionally frictionless for a first local run. Set DB_ENGINE=mysql
-# plus the DB_* variables in production or when connecting to the existing MySQL DB.
-if os.getenv("DB_ENGINE", "sqlite").lower() == "mysql":
+# SQLite is intentionally frictionless for a first local run. Production uses a
+# managed PostgreSQL URL (for example, one injected by Neon through Vercel).
+# A serverless function cannot safely use a project-local SQLite file: its
+# filesystem is read-only at runtime and is not durable between invocations.
+database_url = os.getenv("DATABASE_URL", "").strip() or os.getenv("POSTGRES_URL", "").strip()
+
+
+def postgres_database_config(url: str) -> dict:
+    parsed = urlparse(url)
+    if parsed.scheme not in {"postgres", "postgresql"} or not parsed.hostname or not parsed.path:
+        raise ImproperlyConfigured("DATABASE_URL must be a valid PostgreSQL connection URL.")
+
+    try:
+        port = str(parsed.port or 5432)
+    except ValueError as error:
+        raise ImproperlyConfigured("DATABASE_URL contains an invalid port.") from error
+
+    return {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": unquote(parsed.path.lstrip("/")),
+        "USER": unquote(parsed.username or ""),
+        "PASSWORD": unquote(parsed.password or ""),
+        "HOST": parsed.hostname,
+        "PORT": port,
+        # Serverless functions should not retain database sockets between
+        # invocations. This is also safe for Neon/PgBouncer pooled URLs.
+        "CONN_MAX_AGE": 0,
+        "DISABLE_SERVER_SIDE_CURSORS": True,
+        "OPTIONS": dict(parse_qsl(parsed.query, keep_blank_values=True)),
+    }
+
+
+if database_url:
+    DATABASES = {"default": postgres_database_config(database_url)}
+elif os.getenv("DB_ENGINE", "sqlite").lower() == "mysql":
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.mysql",

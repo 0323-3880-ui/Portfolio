@@ -59,3 +59,11 @@ gunicorn myportfolio.wsgi:application
 ```
 
 Never commit `.env`, serve development media through Django in production, or use Django's `runserver` as the production web server.
+
+### Media uploads on Vercel
+
+Set `CLOUDINARY_URL` in Vercel for Production and Preview. Project thumbnails,
+gallery images, credential images, and project videos are then stored in
+Cloudinary rather than Vercel's read-only function filesystem. Keep this secret
+out of Git. Large video uploads should be sent directly from the browser to
+Cloudinary; Vercel Functions have request-size limits.

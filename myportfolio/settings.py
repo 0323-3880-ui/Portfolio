@@ -50,6 +50,10 @@ SITE_NAME = os.getenv("SITE_NAME", "Aguiluz's Portfolio")
 SITE_OWNER = os.getenv("SITE_OWNER", "Aguiluz's Portfolio")
 SITE_ROLE = os.getenv("SITE_ROLE", "Designer & developer")
 SITE_URL = os.getenv("SITE_URL", "http://localhost:8000").rstrip("/")
+# When present, user-uploaded media is stored in Cloudinary instead of the
+# Vercel filesystem. Keep the full URL secret and set it only in environment
+# variables, never in source control.
+CLOUDINARY_URL = os.getenv("CLOUDINARY_URL", "").strip()
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -165,7 +169,7 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
-STORAGES = {"default": {"BACKEND": "django.core.files.storage.FileSystemStorage"}}
+STORAGES = {"default": {"BACKEND": "core.storage.CloudinaryImageStorage"}}
 if DEBUG:
     STORAGES["staticfiles"] = {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}
 else:

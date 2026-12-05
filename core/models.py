@@ -4,6 +4,8 @@ from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.db import models
 
+from .storage import CloudinaryVideoStorage
+
 
 def validate_upload(file, *, extensions: set[str], max_size: int, label: str) -> None:
     """Reject oversized or unexpected admin uploads before they are stored."""
@@ -68,6 +70,7 @@ class Project(PortfolioItem):
     file = models.FileField(
         upload_to="projects/%Y/%m/",
         blank=True,
+        storage=CloudinaryVideoStorage(),
         validators=[validate_project_video],
         help_text="Optional MP4 or WebM video, up to 50 MB.",
     )

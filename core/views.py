@@ -1,8 +1,20 @@
-from django.http import HttpResponse
-from django.shortcuts import get_object_or_404, render
-from django.urls import reverse
+import secrets
+import time
 
-from .models import Credentials, Project
+from django.contrib import messages
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_http_methods
+
+from .forms import ProjectCommentForm
+from .models import Credentials, Project, ProjectComment
+
+
+COMMENT_HISTORY_SESSION_KEY = "project_comment_history"
+GUEST_NAME_SESSION_KEY = "portfolio_guest_name"
+COMMENT_LIMIT = 3
+COMMENT_WINDOW_SECONDS = 300
 
 
 def home(request):
@@ -31,9 +43,57 @@ def projects(request):
     )
 
 
+def _guest_name(request):
+    guest_name = request.session.get(GUEST_NAME_SESSION_KEY)
+    if not guest_name:
+        guest_name = f"guest_{secrets.token_hex(4)}"
+        request.session[GUEST_NAME_SESSION_KEY] = guest_name
+    return guest_name
+
+
+def _comment_rate_limited(request):
+    now = time.time()
+    history = [timestamp for timestamp in request.session.get(COMMENT_HISTORY_SESSION_KEY, []) if now - timestamp < COMMENT_WINDOW_SECONDS]
+    if len(history) >= COMMENT_LIMIT:
+        request.session[COMMENT_HISTORY_SESSION_KEY] = history
+        return True
+    history.append(now)
+    request.session[COMMENT_HISTORY_SESSION_KEY] = history
+    return False
+
+
+@require_http_methods(["GET", "POST"])
 def project_detail(request, pk):
     project = get_object_or_404(Project.objects.prefetch_related("images"), pk=pk)
-    return render(request, "core/project_detail.html", {"project": project, "images": project.images.all()})
+    form = ProjectCommentForm()
+
+    if request.method == "POST":
+        form = ProjectCommentForm(request.POST)
+        if form.is_valid():
+            if form.cleaned_data["website"]:
+                messages.success(request, "Thanks. Your comment has been submitted for review.")
+            elif _comment_rate_limited(request):
+                messages.error(request, "Please wait a few minutes before posting another comment.")
+            else:
+                ProjectComment.objects.create(
+                    project=project,
+                    guest_name=_guest_name(request),
+                    body=form.cleaned_data["body"],
+                )
+                messages.success(request, "Thanks. Your comment is waiting for approval.")
+            return redirect(f"{reverse('project_detail', args=[project.pk])}#comments")
+
+    return render(
+        request,
+        "core/project_detail.html",
+        {
+            "project": project,
+            "images": project.images.all(),
+            "comment_form": form,
+            "comments": project.comments.filter(is_approved=True),
+            "is_video_project": project.category == Project.Category.VIDEO_EDITING and bool(project.file),
+        },
+    )
 
 
 def about(request):

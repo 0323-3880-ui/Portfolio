@@ -93,6 +93,23 @@ class ProjectImage(models.Model):
         return f"{self.project.title}: {self.title or 'Image'}"
 
 
+class ProjectComment(models.Model):
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="comments")
+    guest_name = models.CharField(max_length=32, editable=False)
+    body = models.TextField(max_length=1000)
+    is_approved = models.BooleanField(default=False, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["project", "is_approved", "created_at"])]
+        verbose_name = "project comment"
+        verbose_name_plural = "project comments"
+
+    def __str__(self) -> str:
+        return f"{self.guest_name} on {self.project.title}"
+
+
 class Credentials(PortfolioItem):
     image = models.ImageField(
         upload_to="credentials/%Y/%m/",

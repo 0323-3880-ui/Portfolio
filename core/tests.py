@@ -4,7 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 from urllib.parse import parse_qs, urlparse
 
-from .models import Credentials, Project
+from .models import Credentials, Project, ProjectComment
 
 
 class PortfolioPageTests(TestCase):
@@ -46,6 +46,41 @@ class PortfolioPageTests(TestCase):
         self.assertContains(response, video_project.title)
         self.assertNotContains(response, development_project.title)
         self.assertContains(response, 'aria-current="page"')
+
+    def test_video_projects_render_a_video_case_study_layout(self):
+        project = Project.objects.create(
+            title="Video reel",
+            description="A video editing project.",
+            link="https://example.com/reel",
+            category=Project.Category.VIDEO_EDITING,
+            file="projects/reel.mp4",
+        )
+
+        response = self.client.get(reverse("project_detail", args=[project.pk]))
+
+        self.assertContains(response, "project-video-layout")
+        self.assertContains(response, project.file.url)
+
+    def test_guests_can_submit_moderated_project_comments(self):
+        project = Project.objects.create(
+            title="Commentable project",
+            description="A project ready for discussion.",
+            link="https://example.com/commentable",
+        )
+        detail_url = reverse("project_detail", args=[project.pk])
+
+        response = self.client.post(detail_url, {"body": "Great work on this project.", "website": ""}, follow=True)
+        comment = ProjectComment.objects.get(project=project)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(comment.guest_name.startswith("guest_"))
+        self.assertFalse(comment.is_approved)
+        self.assertContains(response, "waiting for approval")
+        self.assertNotContains(response, comment.body)
+
+        comment.is_approved = True
+        comment.save(update_fields=["is_approved"])
+        self.assertContains(self.client.get(detail_url), comment.body)
 
     def test_security_headers_are_present(self):
         response = self.client.get(reverse("home"))

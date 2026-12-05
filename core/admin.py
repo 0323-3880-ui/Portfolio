@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Credentials, Project, ProjectImage
+from .models import Credentials, Project, ProjectComment, ProjectImage
 
 
 class ProjectImageInline(admin.TabularInline):
@@ -19,13 +19,27 @@ class ProjectAdmin(admin.ModelAdmin):
     ordering = ("-created_at",)
     inlines = (ProjectImageInline,)
     fieldsets = (
-        ("Project overview", {"fields": ("title", "category", "thumbnail", "description", "link")} ),
+        ("Project overview", {"fields": ("title", "category", "thumbnail", "file", "description", "link")} ),
         ("Record", {"fields": ("created_at",)}),
     )
 
     @admin.display(description="Gallery images")
     def gallery_count(self, obj):
         return obj.images.count()
+
+
+@admin.register(ProjectComment)
+class ProjectCommentAdmin(admin.ModelAdmin):
+    list_display = ("guest_name", "project", "preview", "is_approved", "created_at")
+    list_filter = ("is_approved", "created_at")
+    search_fields = ("guest_name", "body", "project__title")
+    list_editable = ("is_approved",)
+    readonly_fields = ("guest_name", "project", "body", "created_at")
+    ordering = ("-created_at",)
+
+    @admin.display(description="Comment")
+    def preview(self, obj):
+        return obj.body[:80] + ("..." if len(obj.body) > 80 else "")
 
 
 @admin.register(Credentials)

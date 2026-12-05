@@ -4,11 +4,30 @@
 {% block title %}{{ project.title }} | {{ site_name }}{% endblock %}
 
 {% block content %}
+{% if is_video_project %}
+<section class="project-video-hero">
+    <div class="container project-video-layout">
+        <div class="project-video-media">
+            <video controls preload="metadata"{% if project.thumbnail %} poster="{{ project.thumbnail.url }}"{% endif %} aria-label="{{ project.title }} video">
+                <source src="{{ project.file.url }}">
+                Your browser does not support embedded video.
+            </video>
+        </div>
+        <div class="project-video-copy">
+            <a class="back-link" href="{% url 'projects' %}"><span aria-hidden="true">&larr;</span> All projects</a>
+            <p class="eyebrow">Video editing / Case study</p>
+            <h1>{{ project.title }}</h1>
+            <p class="project-detail-summary">{{ project.description }}</p>
+            {% if project.link %}<a class="button button-secondary" href="{{ project.link }}" target="_blank" rel="noopener noreferrer">Visit project <span aria-hidden="true">NE</span><span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
+        </div>
+    </div>
+</section>
+{% else %}
 <section class="project-detail-hero">
     <div class="container project-detail-grid">
         <div>
             <a class="back-link" href="{% url 'projects' %}"><span aria-hidden="true">&larr;</span> All projects</a>
-            <p class="eyebrow">Case study</p>
+            <p class="eyebrow">Development / Case study</p>
             <h1>{{ project.title }}</h1>
             <p class="project-detail-summary">{{ project.description }}</p>
             {% if project.link %}<a class="button button-secondary" href="{{ project.link }}" target="_blank" rel="noopener noreferrer">Visit live project <span aria-hidden="true">NE</span><span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
@@ -19,6 +38,9 @@
         </aside>
     </div>
 </section>
+{% endif %}
+
+{% if images or not is_video_project %}
 <section class="section section-muted project-gallery-section">
     <div class="container">
         {% if images %}
@@ -35,7 +57,46 @@
         {% endif %}
     </div>
 </section>
+{% endif %}
 
+<section class="section project-comments-section" id="comments" aria-labelledby="comments-title">
+    <div class="container comments-layout">
+        <div class="comments-intro">
+            <p class="eyebrow">Project discussion</p>
+            <h2 id="comments-title">Leave a comment.</h2>
+            <p>Comments are submitted as a private guest ID and appear after approval.</p>
+        </div>
+        <div class="comments-content">
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="comment-message{% if message.tags %} {{ message.tags }}{% endif %}" role="status">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+            <form class="comment-form" method="post" action="{% url 'project_detail' project.pk %}#comments">
+                {% csrf_token %}
+                {{ comment_form.website }}
+                <label for="{{ comment_form.body.id_for_label }}">Your comment <span>(posted as a generated guest ID)</span></label>
+                {{ comment_form.body }}
+                {% if comment_form.body.errors %}<p class="form-error">{{ comment_form.body.errors|striptags }}</p>{% endif %}
+                <button class="button" type="submit">Submit comment <span aria-hidden="true">-&gt;</span></button>
+            </form>
+            <div class="comment-list" aria-live="polite">
+                {% if comments %}
+                    {% for comment in comments %}
+                        <article class="comment-card">
+                            <div><strong>{{ comment.guest_name }}</strong><time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:'M j, Y' }}</time></div>
+                            <p>{{ comment.body|linebreaksbr }}</p>
+                        </article>
+                    {% endfor %}
+                {% else %}
+                    <p class="comments-empty">No approved comments yet. Be the first to share a thoughtful response.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if images %}
 <dialog class="gallery-dialog" data-gallery-dialog aria-labelledby="gallery-dialog-title">
     <div class="gallery-dialog-shell">
         <button class="gallery-close" type="button" data-gallery-close aria-label="Close image viewer">&times;</button>
@@ -50,8 +111,9 @@
         <button class="gallery-arrow gallery-next" type="button" data-gallery-next aria-label="View next image">&rarr;</button>
     </div>
 </dialog>
+{% endif %}
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{% static 'core/js/gallery.js' %}?v=1" defer></script>
+{% if images %}<script src="{% static 'core/js/gallery.js' %}?v=1" defer></script>{% endif %}
 {% endblock %}

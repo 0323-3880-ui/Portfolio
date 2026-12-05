@@ -24,14 +24,21 @@ def env_list(name: str, default: str = "") -> list[str]:
 
 
 ENVIRONMENT = os.getenv("DJANGO_ENV", "development").lower()
-DEBUG = env_bool("DJANGO_DEBUG", default=ENVIRONMENT != "production")
+DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set. Copy .env.example to .env for local development.")
 
-ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]", 'portfolio-9qig.vercel.app' if DEBUG else "")
+ALLOWED_HOSTS = env_list(
+    "DJANGO_ALLOWED_HOSTS",
+    "localhost,127.0.0.1,[::1],portfolio-9qig.vercel.app"
+)
 if not DEBUG and not ALLOWED_HOSTS:
     raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must be set when DJANGO_DEBUG is false.")
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://portfolio-9qig.vercel.app',
+]
 
 SITE_NAME = os.getenv("SITE_NAME", "Aguiluz's Portfolio")
 SITE_OWNER = os.getenv("SITE_OWNER", "Aguiluz's Portfolio")

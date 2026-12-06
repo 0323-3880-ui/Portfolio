@@ -160,10 +160,14 @@ main,.site-header,.hero-nav,.site-footer { position:relative; z-index:1; }
 }
 
 @media (min-width:721px) {
+    .gallery-dialog { padding:clamp(.75rem, 1.5vw, 1.5rem); }
     .gallery-dialog-shell {
-        grid-template-columns:minmax(0, 1.75fr) minmax(260px, .65fr);
-        max-width:1360px;
+        grid-template-columns:minmax(0, 1.55fr) minmax(340px, .8fr);
+        height:min(860px, calc(100dvh - clamp(1.5rem, 3vw, 3rem)));
+        max-width:1500px;
     }
+    .gallery-dialog-copy { padding:clamp(1.75rem, 3.2vw, 3.5rem); }
+    .gallery-dialog-copy h2 { font-size:clamp(1.9rem, 3vw, 3.3rem); line-height:1.02; }
 }
 
 @media (max-width:850px) {

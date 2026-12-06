@@ -216,9 +216,8 @@ main,.site-header,.hero-nav,.site-footer { position:relative; z-index:1; }
 .process-intro > p { color:#afc2bd; line-height:1.6; margin:0; max-width:390px; }
 .process-grid { background:rgba(118, 206, 192, .18); border:1px solid rgba(118, 206, 192, .2); display:grid; gap:1px; grid-template-columns:repeat(2, minmax(0, 1fr)); }
 .process-card { background:rgba(5, 25, 22, .92); display:flex; flex-direction:column; min-height:270px; padding:clamp(1.5rem, 3vw, 2.6rem); }
-.process-number { color:var(--accent); font-size:.67rem; font-weight:850; letter-spacing:.12em; margin-bottom:clamp(1.8rem, 4vw, 3.5rem); text-transform:uppercase; }
 .process-card h3 { font-size:clamp(1.7rem, 3vw, 2.7rem); margin-bottom:.85rem; }
-.process-card > p:not(.process-number) { color:#b4c7c1; line-height:1.6; margin-bottom:1.4rem; max-width:570px; }
+.process-card > p { color:#b4c7c1; line-height:1.6; margin-bottom:1.4rem; max-width:570px; }
 .process-card ul { border-top:1px solid rgba(145, 221, 210, .16); color:#d2e3df; display:grid; font-size:.82rem; gap:.55rem; list-style:none; margin:auto 0 0; padding:1.15rem 0 0; }
 .process-card li::before { color:var(--accent); content:"→"; margin-right:.55rem; }
 
@@ -241,9 +240,8 @@ main,.site-header,.hero-nav,.site-footer { position:relative; z-index:1; }
     .process-section { padding:3.5rem 0; }
     .process-grid { grid-template-columns:1fr; }
     .process-card { min-height:0; padding:1.4rem; }
-    .process-number { margin-bottom:1.65rem; }
     .process-card h3 { font-size:1.65rem; }
-    .process-card > p:not(.process-number) { font-size:.9rem; margin-bottom:1.15rem; }
+    .process-card > p { font-size:.9rem; margin-bottom:1.15rem; }
     .process-card ul { font-size:.76rem; }
 }
 

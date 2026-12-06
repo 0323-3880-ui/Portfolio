@@ -18,7 +18,7 @@ def validate_upload(file, *, extensions: set[str], max_size: int, label: str) ->
 
 
 def validate_project_video(file) -> None:
-    validate_upload(file, extensions={".mp4", ".webm"}, max_size=50 * 1024 * 1024, label="Project media")
+    validate_upload(file, extensions={".mp4", ".webm"}, max_size=250 * 1024 * 1024, label="Project media")
 
 
 def validate_credential_image(file) -> None:
@@ -72,7 +72,7 @@ class Project(PortfolioItem):
         blank=True,
         storage=CloudinaryVideoStorage(),
         validators=[validate_project_video],
-        help_text="Optional MP4 or WebM video, up to 50 MB.",
+        help_text="Optional MP4 or WebM video, up to 250 MB.",
     )
 
 
@@ -94,6 +94,11 @@ class ProjectImage(models.Model):
 
     def __str__(self) -> str:
         return f"{self.project.title}: {self.title or 'Image'}"
+
+    def clean(self):
+        super().clean()
+        if self.project_id and self.project.category == Project.Category.VIDEO_EDITING:
+            raise ValidationError("Video editing projects use the video upload and cannot include project images.")
 
 
 class ProjectComment(models.Model):

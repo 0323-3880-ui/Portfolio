@@ -4,7 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 from urllib.parse import parse_qs, urlparse
 
-from .models import Credentials, Project, ProjectComment
+from .models import Credentials, Project, ProjectComment, ProjectImage, validate_project_video
 
 
 class PortfolioPageTests(TestCase):
@@ -124,6 +124,28 @@ class UploadValidationTests(TestCase):
         )
         with self.assertRaises(ValidationError):
             project.full_clean()
+
+    def test_project_video_limit_is_250_mb(self):
+        class OversizedVideo:
+            name = "reel.mp4"
+            size = 250 * 1024 * 1024 + 1
+
+        with self.assertRaises(ValidationError):
+            validate_project_video(OversizedVideo())
+
+    def test_video_project_rejects_gallery_images(self):
+        video_project = Project.objects.create(
+            title="Video reel",
+            description="A video editing project.",
+            category=Project.Category.VIDEO_EDITING,
+        )
+        image = ProjectImage(
+            project=video_project,
+            image=SimpleUploadedFile("screen.png", b"image", content_type="image/png"),
+            description="A screen.",
+        )
+        with self.assertRaises(ValidationError):
+            image.full_clean()
 
     def test_credential_rejects_an_unapproved_image_extension(self):
         credential = Credentials(

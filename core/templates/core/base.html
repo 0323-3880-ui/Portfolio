@@ -7,7 +7,7 @@
     <meta name="description" content="{{ site_owner }}'s portfolio: selected work, credentials, and professional profile.">
     <meta name="theme-color" content="#020605">
     <link rel="canonical" href="{{ site_url }}{{ request.path }}">
-    <link rel="stylesheet" href="{% static 'core/css/site.css' %}?v=23">
+    <link rel="stylesheet" href="{% static 'core/css/site.css' %}?v=24">
     <script src="{% static 'core/js/navigation.js' %}?v=4" defer></script>
     <script src="{% static 'core/js/motion.js' %}?v=1" defer></script>
     <title>{% block title %}{{ site_name }}{% endblock %}</title>
@@ -44,7 +44,7 @@
         <a {% if request.resolver_match.url_name == 'about' %}aria-current="page"{% endif %} href="{% url 'about' %}">About Me</a>
         <a {% if request.resolver_match.url_name == 'projects' %}aria-current="page"{% endif %} href="{% url 'projects' %}">Work</a>
         <a {% if request.resolver_match.url_name == 'credentials' %}aria-current="page"{% endif %} href="{% url 'credentials' %}">Credentials</a>
-        <a {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %} href="{% url 'profile' %}">Profile <span aria-hidden="true">NE</span></a>
+        <a {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %} href="{% url 'profile' %}">Profile</a>
     </nav>
     <footer class="site-footer">
         <div class="container footer-wrap">

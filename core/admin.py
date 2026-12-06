@@ -23,6 +23,15 @@ class ProjectAdmin(admin.ModelAdmin):
         ("Record", {"fields": ("created_at",)}),
     )
 
+    class Media:
+        js = ("core/js/admin-project-category.js",)
+
+    def get_inline_instances(self, request, obj=None):
+        """Video projects have one video asset, not a screen-image gallery."""
+        if obj and obj.category == Project.Category.VIDEO_EDITING:
+            return []
+        return super().get_inline_instances(request, obj)
+
     @admin.display(description="Gallery images")
     def gallery_count(self, obj):
         return obj.images.count()

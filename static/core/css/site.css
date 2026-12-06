@@ -250,3 +250,21 @@ body.is-header-hidden .site-header { opacity:1; pointer-events:auto; transform:n
     .home-page .hero-copy { font-size:.79rem; }
     .home-page .button { font-size:.62rem; padding:.59rem .6rem; }
 }
+
+/* Do not vertically centre the compact hero. On short phone viewports that
+   created a large empty band above the introduction and below the portrait. */
+@media (max-width:640px) {
+    .home-page .hero { min-height:0; }
+    .home-page .hero-layout {
+        align-items:stretch;
+        min-height:0;
+        padding:1.35rem 0 1.6rem;
+    }
+    .home-page .hero-copy-wrap { align-self:start; margin-top:.2rem; }
+    .home-page .hero-portrait-image {
+        bottom:1rem;
+        left:45%;
+        width:132%;
+    }
+    .home-page .hero-portrait { min-height:0; }
+}

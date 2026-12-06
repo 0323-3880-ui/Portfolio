@@ -186,3 +186,67 @@ body.is-header-hidden .site-header { opacity:1; pointer-events:auto; transform:n
     .featured-card { min-height:0; }
     .featured-card-content { padding:1.2rem; }
 }
+
+/* Compact phone composition: keep the introduction and portrait together in
+   the first viewport instead of placing the image below a full-height block
+   of text. The portrait stays decorative while every link remains tappable. */
+@media (max-width:850px) {
+    .home-page .hero-layout {
+        align-items:stretch;
+        grid-template-columns:minmax(0,1.28fr) minmax(150px,.72fr);
+        gap:clamp(.5rem,2vw,1.25rem);
+    }
+    .home-page .hero-portrait {
+        max-height:none;
+        min-height:0;
+        order:2;
+    }
+    .home-page .hero-copy-wrap { align-self:center; order:1; }
+}
+
+@media (max-width:640px) {
+    .home-page .hero { min-height:calc(100svh - 4.5rem); }
+    .home-page .hero-layout {
+        gap:.25rem;
+        grid-template-columns:minmax(0,1.38fr) minmax(92px,.62fr);
+        min-height:calc(100svh - 4.5rem);
+        padding:1.15rem 0 5.85rem;
+    }
+    .home-page .hero-copy-wrap { align-self:center; }
+    .home-page .hero-copy-wrap .eyebrow { font-size:.53rem; letter-spacing:.11em; margin-bottom:.7rem; }
+    .home-page .hero-copy-wrap h1 { font-size:clamp(2.05rem,10.4vw,2.75rem); line-height:.94; margin-bottom:.85rem; }
+    .home-page .hero-copy { font-size:.84rem; line-height:1.46; }
+    .home-page .button-row { gap:.45rem; margin-top:1.15rem; }
+    .home-page .button { font-size:.67rem; padding:.64rem .7rem; }
+    .home-page .hero-portrait { overflow:visible; }
+    .home-page .hero-portrait-image { max-width:none; width:100%; }
+    .home-page .portrait-halo { height:100%; top:0; }
+    .home-page .orbit-one { height:5.6rem; left:-16%; top:52%; width:5.6rem; }
+    .home-page .orbit-two { height:9.5rem; left:-55%; top:31%; width:9.5rem; }
+    .home-page .monogram { bottom:3%; font-size:1.15rem; height:2.7rem; left:-8%; width:2.7rem; }
+
+    /* Dense card grids make the uploaded work scannable without giant empty
+       panels. Two columns preserve a practical minimum width for touch use. */
+    .project-index-grid,.credential-grid { gap:.75rem; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .project-index-content { padding:.8rem; }
+    .project-index-meta { font-size:.48rem; gap:.35rem; letter-spacing:.055em; margin-bottom:.55rem; }
+    .project-index-content h2 { font-size:clamp(1.05rem,5.5vw,1.35rem); line-height:1.03; margin-bottom:.45rem; }
+    .project-index-content > p { -webkit-box-orient:vertical; -webkit-line-clamp:3; display:-webkit-box; font-size:.72rem; line-height:1.42; margin-bottom:.7rem; overflow:hidden; }
+    .project-index-content .text-link,.credential-content .text-link { font-size:.66rem; }
+    .project-index-open { bottom:.45rem; font-size:.54rem; padding:.38rem .48rem; right:.45rem; }
+    .credential-image img { height:132px; padding:.65rem; }
+    .credential-content { padding:.8rem; }
+    .credential-content h2 { font-size:clamp(1.05rem,5.5vw,1.35rem); line-height:1.03; margin-bottom:.45rem; }
+    .credential-content > p { -webkit-box-orient:vertical; -webkit-line-clamp:3; display:-webkit-box; font-size:.72rem; line-height:1.42; margin-bottom:.7rem; overflow:hidden; }
+    .featured-track { grid-auto-columns:minmax(154px,46vw); }
+    .featured-card-content { padding:.85rem; }
+    .featured-card-content h3 { font-size:1.15rem; margin-bottom:.45rem; }
+    .featured-card-content > p:not(.card-index) { -webkit-box-orient:vertical; -webkit-line-clamp:2; display:-webkit-box; font-size:.74rem; margin-bottom:.75rem; overflow:hidden; }
+}
+
+@media (max-width:360px) {
+    .home-page .hero-layout { grid-template-columns:minmax(0,1.46fr) minmax(78px,.54fr); }
+    .home-page .hero-copy-wrap h1 { font-size:2rem; }
+    .home-page .hero-copy { font-size:.79rem; }
+    .home-page .button { font-size:.62rem; padding:.59rem .6rem; }
+}

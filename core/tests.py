@@ -4,6 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 from urllib.parse import parse_qs, urlparse
 
+from .forms import DirectCloudinaryProjectForm
 from .models import Credentials, Project, ProjectComment, ProjectImage, validate_project_video
 
 
@@ -115,6 +116,14 @@ class AdminSecurityTests(TestCase):
 
 
 class UploadValidationTests(TestCase):
+    def test_direct_video_picker_is_visible_to_django_admin(self):
+        field = DirectCloudinaryProjectForm()["file"]
+
+        # The Cloudinary public ID is hidden, but the admin row itself must be
+        # visible or Django Admin hides the picker along with the hidden input.
+        self.assertFalse(field.is_hidden)
+        self.assertIn('data-direct-video-file', field.as_widget())
+
     def test_project_rejects_an_unapproved_file_extension(self):
         project = Project(
             title="Unsafe upload",

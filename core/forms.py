@@ -4,11 +4,19 @@ from django.utils.html import format_html
 from .models import Project, ProjectComment
 
 
-class DirectCloudinaryVideoWidget(forms.HiddenInput):
-    """Render a real picker before JavaScript enhances it for direct upload."""
+class DirectCloudinaryVideoWidget(forms.Widget):
+    """An admin-visible control which keeps only the Cloudinary ID hidden."""
+
+    def value_from_datadict(self, data, files, name):
+        # JavaScript writes Cloudinary's public ID to the hidden input.
+        return data.get(name)
+
+    def id_for_label(self, id_):
+        # Make Django Admin's label open the real, visible file picker.
+        return f"{id_}-picker" if id_ else None
 
     def render(self, name, value, attrs=None, renderer=None):
-        hidden_input = super().render(name, value, attrs, renderer)
+        hidden_input = forms.HiddenInput().render(name, value, attrs, renderer)
         input_id = (attrs or {}).get("id", f"id_{name}")
         picker_id = f"{input_id}-picker"
         return format_html(
@@ -34,6 +42,7 @@ class CloudinaryVideoReferenceField(forms.CharField):
 
     def __init__(self, *args, **kwargs):
         kwargs.setdefault("required", False)
+        kwargs.setdefault("label", "Video file (optional)")
         kwargs.setdefault("widget", DirectCloudinaryVideoWidget)
         super().__init__(*args, **kwargs)
 

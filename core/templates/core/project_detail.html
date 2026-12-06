@@ -98,15 +98,17 @@
 <dialog class="gallery-dialog" data-gallery-dialog aria-labelledby="gallery-dialog-title">
     <div class="gallery-dialog-shell">
         <button class="gallery-close" type="button" data-gallery-close aria-label="Close image viewer">&times;</button>
-        <button class="gallery-arrow gallery-previous" type="button" data-gallery-previous aria-label="View previous image">&larr;</button>
-        <div class="gallery-dialog-image"><img data-gallery-active-image src="" alt=""></div>
+        <div class="gallery-dialog-image">
+            <button class="gallery-arrow gallery-previous" type="button" data-gallery-previous aria-label="View previous image">&larr;</button>
+            <img data-gallery-active-image src="" alt="">
+            <button class="gallery-arrow gallery-next" type="button" data-gallery-next aria-label="View next image">&rarr;</button>
+        </div>
         <div class="gallery-dialog-copy">
             <p class="eyebrow" data-gallery-count>Screen 01</p>
             <h2 id="gallery-dialog-title" data-gallery-title>Project screen</h2>
             <p data-gallery-description></p>
             <p class="gallery-keyboard-hint">Use the arrow keys to move between screens.</p>
         </div>
-        <button class="gallery-arrow gallery-next" type="button" data-gallery-next aria-label="View next image">&rarr;</button>
     </div>
 </dialog>
 {% endif %}

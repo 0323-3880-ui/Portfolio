@@ -125,6 +125,54 @@ main,.site-header,.hero-nav,.site-footer { position:relative; z-index:1; }
 @media (prefers-reduced-motion:reduce) { .scroll-progress,.pointer-glow { display:none; } .motion-ready .reveal,.motion-ready .reveal.is-visible,.motion-ready .hero-portrait.reveal,.motion-ready .hero-copy-wrap.reveal,.motion-ready .hero-portrait.reveal.is-visible,.motion-ready .hero-copy-wrap.reveal.is-visible { opacity:1; transform:none; transition:none; } .availability i,.hero-glow { animation:none; } .button,.project-index-card,.credential-card,.card,.gallery-card { transition:none; } }
 @media (hover:none),(pointer:coarse) { .pointer-glow { display:none; } .project-index-card,.credential-card,.card,.gallery-card { transform:none!important; } }
 
+/* Gallery controls belong to the visual preview, never the description column. */
+.gallery-dialog { height:100dvh; }
+.gallery-dialog-image { position:relative; }
+.gallery-dialog-image .gallery-arrow {
+    background:rgba(5, 27, 23, .9);
+    height:3rem;
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    transition:background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+    width:3rem;
+    z-index:3;
+}
+.gallery-dialog-image .gallery-previous { left:1rem; }
+.gallery-dialog-image .gallery-next { right:1rem; }
+.gallery-dialog-image .gallery-arrow:not(:disabled):hover,
+.gallery-dialog-image .gallery-arrow:not(:disabled):focus-visible {
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#02201c;
+    transform:translateY(-50%) scale(1.06);
+}
+.gallery-dialog-image .gallery-arrow:focus-visible,
+.gallery-close:focus-visible {
+    outline:3px solid #eaf8f4;
+    outline-offset:3px;
+}
+
+@media (max-width:850px) {
+    .gallery-dialog-shell { height:min(860px, calc(100dvh - 2rem)); }
+    .gallery-dialog-copy { max-height:38dvh; overflow-y:auto; }
+}
+
+@media (max-width:640px) {
+    .gallery-dialog-shell { height:100dvh; }
+    .gallery-dialog-image .gallery-arrow {
+        height:2.8rem;
+        top:50%;
+        width:2.8rem;
+    }
+    .gallery-dialog-image .gallery-previous { left:.75rem; }
+    .gallery-dialog-image .gallery-next { right:.75rem; }
+    .gallery-dialog-copy { max-height:42dvh; min-height:0; padding:1rem 1.1rem 1.2rem; }
+    .gallery-dialog-copy h2 { font-size:clamp(1.45rem, 7vw, 1.85rem); }
+    .gallery-dialog-copy > p:not(.eyebrow):not(.gallery-keyboard-hint) { font-size:.94rem; line-height:1.55; }
+    .gallery-keyboard-hint { display:none; }
+}
+
 /* The primary navbar stays visible; it occupies real layout space, never a blank gap. */
 .site-header { left:auto; position:sticky; right:auto; width:auto; }
 body.is-header-hidden .site-header { opacity:1; pointer-events:auto; transform:none; }

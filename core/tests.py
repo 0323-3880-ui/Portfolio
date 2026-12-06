@@ -62,6 +62,19 @@ class PortfolioPageTests(TestCase):
         self.assertContains(response, "project-video-layout")
         self.assertContains(response, project.file.url)
 
+    def test_saved_video_uses_video_layout_even_if_category_was_not_changed(self):
+        project = Project.objects.create(
+            title="Uncategorised video reel",
+            description="A video attached while creating the project.",
+            category=Project.Category.DEVELOPMENT,
+            file="portfolio/video/example-reel",
+        )
+
+        response = self.client.get(reverse("project_detail", args=[project.pk]))
+
+        self.assertContains(response, "project-video-layout")
+        self.assertNotContains(response, "Gallery coming soon.")
+
     def test_guests_can_submit_moderated_project_comments(self):
         project = Project.objects.create(
             title="Commentable project",

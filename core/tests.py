@@ -25,7 +25,7 @@ class PortfolioPageTests(TestCase):
 
         detail_response = self.client.get(reverse("project_detail", args=[project.pk]))
         self.assertEqual(detail_response.status_code, 200)
-        self.assertContains(detail_response, 'rel="noopener noreferrer"')
+        self.assertNotContains(detail_response, project.link)
 
     def test_projects_can_be_filtered_by_collection(self):
         development_project = Project.objects.create(

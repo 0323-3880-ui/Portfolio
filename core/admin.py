@@ -12,14 +12,14 @@ class ProjectImageInline(admin.TabularInline):
 
 @admin.register(Project)
 class ProjectAdmin(admin.ModelAdmin):
-    list_display = ("title", "category", "gallery_count", "created_at", "link")
+    list_display = ("title", "category", "gallery_count", "created_at")
     search_fields = ("title", "description")
     list_filter = ("category", "created_at")
     readonly_fields = ("created_at",)
     ordering = ("-created_at",)
     inlines = (ProjectImageInline,)
     fieldsets = (
-        ("Project overview", {"fields": ("title", "category", "thumbnail", "file", "description", "link")} ),
+        ("Project overview", {"fields": ("title", "category", "thumbnail", "file", "description")} ),
         ("Record", {"fields": ("created_at",)}),
     )
 

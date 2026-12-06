@@ -18,7 +18,6 @@
             <p class="eyebrow">Video editing / Case study</p>
             <h1>{{ project.title }}</h1>
             <p class="project-detail-summary">{{ project.description }}</p>
-            {% if project.link %}<a class="button button-secondary" href="{{ project.link }}" target="_blank" rel="noopener noreferrer">Visit project <span aria-hidden="true">NE</span><span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
         </div>
     </div>
 </section>
@@ -30,7 +29,6 @@
             <p class="eyebrow">Development / Case study</p>
             <h1>{{ project.title }}</h1>
             <p class="project-detail-summary">{{ project.description }}</p>
-            {% if project.link %}<a class="button button-secondary" href="{{ project.link }}" target="_blank" rel="noopener noreferrer">Visit live project <span aria-hidden="true">NE</span><span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
         </div>
         <aside class="project-detail-side">
             <span>{{ images|length|stringformat:'02d' }}</span>

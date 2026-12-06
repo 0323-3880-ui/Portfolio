@@ -8,6 +8,7 @@ from .models import Credentials, Project, ProjectComment, ProjectImage
 
 class ProjectImageInline(admin.TabularInline):
     model = ProjectImage
+    # No image is required. Add rows only for project screens you want to show.
     extra = 1
     fields = ("image", "title", "description", "position")
     ordering = ("position", "id")
@@ -28,7 +29,7 @@ class ProjectAdmin(admin.ModelAdmin):
     )
 
     class Media:
-        js = ("core/js/admin-project-category.js", "core/js/admin-direct-video-upload.js")
+        js = ("core/js/admin-direct-video-upload.js",)
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
@@ -43,12 +44,6 @@ class ProjectAdmin(admin.ModelAdmin):
                 help_text="Set CLOUDINARY_URL to enable direct video uploads.",
             )
         return form
-
-    def get_inline_instances(self, request, obj=None):
-        """Video projects have one video asset, not a screen-image gallery."""
-        if obj and obj.category == Project.Category.VIDEO_EDITING:
-            return []
-        return super().get_inline_instances(request, obj)
 
     @admin.display(description="Gallery images")
     def gallery_count(self, obj):

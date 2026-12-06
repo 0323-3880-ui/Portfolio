@@ -133,19 +133,18 @@ class UploadValidationTests(TestCase):
         with self.assertRaises(ValidationError):
             validate_project_video(OversizedVideo())
 
-    def test_video_project_rejects_gallery_images(self):
+    def test_video_project_can_optionally_include_gallery_images(self):
         video_project = Project.objects.create(
             title="Video reel",
             description="A video editing project.",
             category=Project.Category.VIDEO_EDITING,
         )
-        image = ProjectImage(
+        image = ProjectImage.objects.create(
             project=video_project,
-            image=SimpleUploadedFile("screen.png", b"image", content_type="image/png"),
+            image="projects/gallery/video-screen.png",
             description="A screen.",
         )
-        with self.assertRaises(ValidationError):
-            image.full_clean()
+        self.assertEqual(video_project.images.get(), image)
 
     def test_credential_rejects_an_unapproved_image_extension(self):
         credential = Credentials(

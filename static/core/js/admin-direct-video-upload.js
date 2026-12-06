@@ -32,15 +32,9 @@
         const status = control.querySelector("[data-direct-video-status]");
         const remove = control.querySelector("[data-direct-video-remove]");
 
-        function updateProjectType() {
-            const isVideo = category?.value === "video-editing";
-            row.hidden = !isVideo;
-            if (!isVideo) {
-                target.value = "";
-                picker.value = "";
-                status.textContent = "Video uploads are available when the project category is Video editing.";
-                remove.hidden = true;
-            } else if (target.value) {
+        function updateVideoStatus() {
+            row.hidden = false;
+            if (target.value) {
                 status.textContent = "A video is already attached. Choose a new file to replace it.";
                 remove.hidden = false;
             }
@@ -140,8 +134,8 @@
             status.textContent = "The video will be removed when you save this project.";
         });
 
-        category?.addEventListener("change", updateProjectType);
-        updateProjectType();
+        category?.addEventListener("change", updateVideoStatus);
+        updateVideoStatus();
     }
 
     if (document.readyState === "loading") {

@@ -100,11 +100,6 @@ class ProjectImage(models.Model):
     def __str__(self) -> str:
         return f"{self.project.title}: {self.title or 'Image'}"
 
-    def clean(self):
-        super().clean()
-        if self.project_id and self.project.category == Project.Category.VIDEO_EDITING:
-            raise ValidationError("Video editing projects use the video upload and cannot include project images.")
-
 
 class ProjectComment(models.Model):
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="comments")

@@ -19,14 +19,8 @@
         const row = target.closest(".form-row") || target.parentElement;
         const category = document.getElementById("id_category");
         const signatureUrl = target.dataset.cloudinarySignatureUrl;
-        const control = document.createElement("div");
-        control.className = "direct-video-upload";
-        control.innerHTML = `
-            <input type="file" accept="video/mp4,video/webm,.mp4,.webm" data-direct-video-file>
-            <p class="help" data-direct-video-status>Select an MP4 or WebM video (maximum 250 MB). It uploads securely to Cloudinary before you save this project.</p>
-            <button type="button" class="button" data-direct-video-remove hidden>Remove selected video</button>
-        `;
-        target.insertAdjacentElement("afterend", control);
+        const control = target.parentElement.querySelector("[data-direct-video-upload]");
+        if (!control) return;
 
         const picker = control.querySelector("[data-direct-video-file]");
         const status = control.querySelector("[data-direct-video-status]");

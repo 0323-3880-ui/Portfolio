@@ -1,6 +1,28 @@
 from django import forms
+from django.utils.html import format_html
 
 from .models import Project, ProjectComment
+
+
+class DirectCloudinaryVideoWidget(forms.HiddenInput):
+    """Render a real picker before JavaScript enhances it for direct upload."""
+
+    def render(self, name, value, attrs=None, renderer=None):
+        hidden_input = super().render(name, value, attrs, renderer)
+        input_id = (attrs or {}).get("id", f"id_{name}")
+        picker_id = f"{input_id}-picker"
+        return format_html(
+            '{}<div class="direct-video-upload" data-direct-video-upload>'
+            '<label for="{}"><strong>Video file (optional)</strong></label>'
+            '<input id="{}" type="file" accept="video/mp4,video/webm,.mp4,.webm" data-direct-video-file>'
+            '<p class="help" data-direct-video-status>Select an MP4 or WebM video (maximum 250 MB). '
+            'It uploads securely to Cloudinary before you save this project.</p>'
+            '<button type="button" class="button" data-direct-video-remove hidden>Remove selected video</button>'
+            '</div>',
+            hidden_input,
+            picker_id,
+            picker_id,
+        )
 
 
 class CloudinaryVideoReferenceField(forms.CharField):
@@ -12,7 +34,7 @@ class CloudinaryVideoReferenceField(forms.CharField):
 
     def __init__(self, *args, **kwargs):
         kwargs.setdefault("required", False)
-        kwargs.setdefault("widget", forms.HiddenInput)
+        kwargs.setdefault("widget", DirectCloudinaryVideoWidget)
         super().__init__(*args, **kwargs)
 
     def validate(self, value):

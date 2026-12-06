@@ -1,11 +1,12 @@
 import secrets
 import time
 
+from django.conf import settings
 from django.contrib import messages
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .forms import ProjectCommentForm
 from .models import Credentials, Project, ProjectComment
@@ -15,6 +16,35 @@ COMMENT_HISTORY_SESSION_KEY = "project_comment_history"
 GUEST_NAME_SESSION_KEY = "portfolio_guest_name"
 COMMENT_LIMIT = 3
 COMMENT_WINDOW_SECONDS = 300
+
+
+@require_POST
+def cloudinary_video_signature(request):
+    """Return a short-lived signed upload payload to authenticated admin users.
+
+    The actual video bytes go directly from the browser to Cloudinary, never
+    through the Vercel Function.
+    """
+    if not settings.CLOUDINARY_URL:
+        return JsonResponse({"error": "Cloudinary is not configured."}, status=503)
+
+    import cloudinary
+    import cloudinary.utils
+
+    cloudinary.config(cloudinary_url=settings.CLOUDINARY_URL, secure=True)
+    configuration = cloudinary.config()
+    timestamp = int(time.time())
+    params = {"folder": "portfolio/video", "timestamp": timestamp}
+    signature = cloudinary.utils.api_sign_request(params, configuration.api_secret)
+    return JsonResponse(
+        {
+            "api_key": configuration.api_key,
+            "cloud_name": configuration.cloud_name,
+            "folder": params["folder"],
+            "signature": signature,
+            "timestamp": timestamp,
+        }
+    )
 
 
 def home(request):

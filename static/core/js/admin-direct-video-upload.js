@@ -1,0 +1,152 @@
+(() => {
+    const MAX_VIDEO_SIZE = 250 * 1024 * 1024;
+    const CHUNK_SIZE = 6 * 1024 * 1024;
+    const VIDEO_EXTENSIONS = [".mp4", ".webm"];
+
+    function csrfToken() {
+        const token = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
+        return token ? decodeURIComponent(token[1]) : "";
+    }
+
+    function friendlySize(bytes) {
+        return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+    }
+
+    function initialiseDirectVideoUpload() {
+        const target = document.querySelector("#id_file[data-cloudinary-signature-url]");
+        if (!target) return;
+
+        const row = target.closest(".form-row") || target.parentElement;
+        const category = document.getElementById("id_category");
+        const signatureUrl = target.dataset.cloudinarySignatureUrl;
+        const control = document.createElement("div");
+        control.className = "direct-video-upload";
+        control.innerHTML = `
+            <input type="file" accept="video/mp4,video/webm,.mp4,.webm" data-direct-video-file>
+            <p class="help" data-direct-video-status>Select an MP4 or WebM video (maximum 250 MB). It uploads securely to Cloudinary before you save this project.</p>
+            <button type="button" class="button" data-direct-video-remove hidden>Remove selected video</button>
+        `;
+        target.insertAdjacentElement("afterend", control);
+
+        const picker = control.querySelector("[data-direct-video-file]");
+        const status = control.querySelector("[data-direct-video-status]");
+        const remove = control.querySelector("[data-direct-video-remove]");
+
+        function updateProjectType() {
+            const isVideo = category?.value === "video-editing";
+            row.hidden = !isVideo;
+            if (!isVideo) {
+                target.value = "";
+                picker.value = "";
+                status.textContent = "Video uploads are available when the project category is Video editing.";
+                remove.hidden = true;
+            } else if (target.value) {
+                status.textContent = "A video is already attached. Choose a new file to replace it.";
+                remove.hidden = false;
+            }
+        }
+
+        function createPayload(filePart, signature) {
+            const payload = new FormData();
+            payload.append("file", filePart);
+            payload.append("api_key", signature.api_key);
+            payload.append("timestamp", signature.timestamp);
+            payload.append("folder", signature.folder);
+            payload.append("signature", signature.signature);
+            return payload;
+        }
+
+        async function sendUpload(payload, signature, headers = {}) {
+            const response = await fetch(
+                `https://api.cloudinary.com/v1_1/${encodeURIComponent(signature.cloud_name)}/video/upload`,
+                { method: "POST", body: payload, headers },
+            );
+            const responseBody = await response.json();
+            if (!response.ok) {
+                throw new Error(responseBody.error?.message || "Cloudinary could not upload the video.");
+            }
+            return responseBody;
+        }
+
+        async function uploadInChunks(file, signature) {
+            const uploadId = crypto.randomUUID();
+            let uploaded;
+
+            for (let start = 0; start < file.size; start += CHUNK_SIZE) {
+                const end = Math.min(start + CHUNK_SIZE, file.size);
+                const percentage = Math.round((start / file.size) * 100);
+                status.textContent = `Uploading ${friendlySize(file.size)} directly to Cloudinary… ${percentage}%`;
+                uploaded = await sendUpload(
+                    createPayload(file.slice(start, end, file.type), signature),
+                    signature,
+                    {
+                        "Content-Range": `bytes ${start}-${end - 1}/${file.size}`,
+                        "X-Unique-Upload-Id": uploadId,
+                    },
+                );
+            }
+            return uploaded;
+        }
+
+        async function upload(file) {
+            const extension = `.${file.name.split(".").pop().toLowerCase()}`;
+            if (!VIDEO_EXTENSIONS.includes(extension)) {
+                throw new Error("Choose an MP4 or WebM video.");
+            }
+            if (file.size > MAX_VIDEO_SIZE) {
+                throw new Error("The video must be 250 MB or smaller.");
+            }
+
+            status.textContent = "Preparing secure upload…";
+            const signatureResponse = await fetch(signatureUrl, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "X-CSRFToken": csrfToken(), "Accept": "application/json" },
+            });
+            const signature = await signatureResponse.json();
+            if (!signatureResponse.ok) throw new Error(signature.error || "Could not start the upload.");
+
+            status.textContent = `Uploading ${friendlySize(file.size)} directly to Cloudinary…`;
+            const uploaded = file.size > 100 * 1024 * 1024
+                ? await uploadInChunks(file, signature)
+                : await sendUpload(createPayload(file, signature), signature);
+            if (!uploaded.public_id) throw new Error("Cloudinary did not return a video reference.");
+
+            target.value = uploaded.public_id;
+            status.textContent = `Uploaded ${friendlySize(file.size)}. Save this project to publish the video.`;
+            remove.hidden = false;
+        }
+
+        picker.addEventListener("change", async () => {
+            const [file] = picker.files;
+            if (!file) return;
+            picker.disabled = true;
+            remove.hidden = true;
+            try {
+                await upload(file);
+            } catch (error) {
+                target.value = "";
+                picker.value = "";
+                status.textContent = error.message || "The upload failed. Please try again.";
+            } finally {
+                picker.disabled = false;
+            }
+        });
+
+        remove.addEventListener("click", () => {
+            target.value = "";
+            picker.value = "";
+            remove.hidden = true;
+            status.textContent = "The video will be removed when you save this project.";
+        });
+
+        category?.addEventListener("change", updateProjectType);
+        updateProjectType();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initialiseDirectVideoUpload, { once: true });
+    } else {
+        initialiseDirectVideoUpload();
+    }
+})();

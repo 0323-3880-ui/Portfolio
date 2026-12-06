@@ -1,5 +1,8 @@
 from django.contrib import admin
+from django.conf import settings
+from django.urls import reverse
 
+from .forms import DirectCloudinaryProjectForm
 from .models import Credentials, Project, ProjectComment, ProjectImage
 
 
@@ -12,6 +15,7 @@ class ProjectImageInline(admin.TabularInline):
 
 @admin.register(Project)
 class ProjectAdmin(admin.ModelAdmin):
+    form = DirectCloudinaryProjectForm
     list_display = ("title", "category", "gallery_count", "created_at")
     search_fields = ("title", "description")
     list_filter = ("category", "created_at")
@@ -24,7 +28,21 @@ class ProjectAdmin(admin.ModelAdmin):
     )
 
     class Media:
-        js = ("core/js/admin-project-category.js",)
+        js = ("core/js/admin-project-category.js", "core/js/admin-direct-video-upload.js")
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        if settings.CLOUDINARY_URL:
+            form.base_fields["file"].widget.attrs["data-cloudinary-signature-url"] = reverse("cloudinary_video_signature")
+        else:
+            # Keep local development usable without a Cloudinary account.
+            from django import forms
+
+            form.base_fields["file"] = forms.FileField(
+                required=False,
+                help_text="Set CLOUDINARY_URL to enable direct video uploads.",
+            )
+        return form
 
     def get_inline_instances(self, request, obj=None):
         """Video projects have one video asset, not a screen-image gallery."""

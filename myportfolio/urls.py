@@ -5,6 +5,8 @@ from django.urls import include, path
 from two_factor.admin import AdminSiteOTPRequired
 from two_factor.urls import urlpatterns as two_factor_urlpatterns
 
+from core import views
+
 
 # Keep third-party registrations on Django's default admin instance, then make
 # that instance OTP-aware. Password-only staff sessions cannot access /admin/.
@@ -15,6 +17,7 @@ admin.site.index_title = "Content management"
 
 urlpatterns = [
     path("", include(two_factor_urlpatterns)),
+    path("admin/cloudinary-video-signature/", admin.site.admin_view(views.cloudinary_video_signature), name="cloudinary_video_signature"),
     path("admin/", admin.site.urls),
     path("", include("core.urls")),
 ]

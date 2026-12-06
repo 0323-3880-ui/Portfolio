@@ -1,6 +1,34 @@
 from django import forms
 
-from .models import ProjectComment
+from .models import Project, ProjectComment
+
+
+class CloudinaryVideoReferenceField(forms.CharField):
+    """Accept a Cloudinary public ID produced by the direct-upload admin UI."""
+
+    default_error_messages = {
+        "invalid_reference": "Upload the video using the Cloudinary upload control.",
+    }
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("required", False)
+        kwargs.setdefault("widget", forms.HiddenInput)
+        super().__init__(*args, **kwargs)
+
+    def validate(self, value):
+        super().validate(value)
+        if value and not value.startswith("portfolio/video/"):
+            raise forms.ValidationError(self.error_messages["invalid_reference"], code="invalid_reference")
+
+
+class DirectCloudinaryProjectForm(forms.ModelForm):
+    # The browser uploads the bytes directly to Cloudinary. Django receives only
+    # the resulting public ID, keeping Vercel's request body out of the path.
+    file = CloudinaryVideoReferenceField()
+
+    class Meta:
+        model = Project
+        fields = "__all__"
 
 
 class ProjectCommentForm(forms.ModelForm):

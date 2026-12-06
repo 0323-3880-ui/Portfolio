@@ -18,6 +18,11 @@ def validate_upload(file, *, extensions: set[str], max_size: int, label: str) ->
 
 
 def validate_project_video(file) -> None:
+    # Direct browser uploads store Cloudinary's extension-free public ID in the
+    # FileField. The signed admin endpoint only creates IDs in this namespace.
+    reference = str(getattr(file, "name", file) or "")
+    if reference.startswith("portfolio/video/"):
+        return
     validate_upload(file, extensions={".mp4", ".webm"}, max_size=250 * 1024 * 1024, label="Project media")
 
 

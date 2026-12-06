@@ -128,6 +128,12 @@ main,.site-header,.hero-nav,.site-footer { position:relative; z-index:1; }
 /* Gallery controls belong to the visual preview, never the description column. */
 .gallery-dialog { height:100dvh; }
 .gallery-dialog-image { position:relative; }
+.gallery-dialog-shell > .gallery-close {
+    position:absolute;
+    right:1rem;
+    top:1rem;
+    z-index:4;
+}
 .gallery-dialog-image .gallery-arrow {
     background:rgba(5, 27, 23, .9);
     height:3rem;
@@ -151,6 +157,13 @@ main,.site-header,.hero-nav,.site-footer { position:relative; z-index:1; }
 .gallery-close:focus-visible {
     outline:3px solid #eaf8f4;
     outline-offset:3px;
+}
+
+@media (min-width:721px) {
+    .gallery-dialog-shell {
+        grid-template-columns:minmax(0, 1.75fr) minmax(260px, .65fr);
+        max-width:1360px;
+    }
 }
 
 @media (max-width:850px) {

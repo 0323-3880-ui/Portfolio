@@ -28,6 +28,8 @@
         const form = target.closest("form");
         let uploadInProgress = false;
 
+        status.textContent = "Upload control ready. Select an MP4 or WebM video (maximum 250 MB).";
+
         function updateVideoStatus() {
             row.hidden = false;
             if (target.value) {

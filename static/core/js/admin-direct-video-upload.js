@@ -25,10 +25,20 @@
         const picker = control.querySelector("[data-direct-video-file]");
         const status = control.querySelector("[data-direct-video-status]");
         const remove = control.querySelector("[data-direct-video-remove]");
+        const progressWrap = control.querySelector("[data-direct-video-progress-wrap]");
+        const progress = control.querySelector("[data-direct-video-progress]");
+        const percent = control.querySelector("[data-direct-video-percent]");
         const form = target.closest("form");
         let uploadInProgress = false;
 
         status.textContent = "Upload control ready. Select an MP4 or WebM video (maximum 250 MB).";
+
+        function setProgress(value, visible = true) {
+            const percentage = Math.max(0, Math.min(100, Math.round(value * 100)));
+            progressWrap.hidden = !visible;
+            progress.value = percentage;
+            percent.textContent = `${percentage}%`;
+        }
 
         function updateVideoStatus() {
             row.hidden = false;
@@ -48,16 +58,31 @@
             return payload;
         }
 
-        async function sendUpload(payload, signature, headers = {}) {
-            const response = await fetch(
-                `https://api.cloudinary.com/v1_1/${encodeURIComponent(signature.cloud_name)}/video/upload`,
-                { method: "POST", body: payload, headers },
-            );
-            const responseBody = await response.json();
-            if (!response.ok) {
-                throw new Error(responseBody.error?.message || "Cloudinary could not upload the video.");
-            }
-            return responseBody;
+        function sendUpload(payload, signature, { headers = {}, onProgress } = {}) {
+            return new Promise((resolve, reject) => {
+                const request = new XMLHttpRequest();
+                request.open("POST", `https://api.cloudinary.com/v1_1/${encodeURIComponent(signature.cloud_name)}/video/upload`);
+                Object.entries(headers).forEach(([name, value]) => request.setRequestHeader(name, value));
+                request.upload.addEventListener("progress", (event) => {
+                    if (event.lengthComputable && onProgress) onProgress(event.loaded / event.total);
+                });
+                request.addEventListener("load", () => {
+                    let responseBody = {};
+                    try {
+                        responseBody = JSON.parse(request.responseText || "{}");
+                    } catch (_error) {
+                        reject(new Error("Cloudinary returned an unreadable upload response."));
+                        return;
+                    }
+                    if (request.status < 200 || request.status >= 300) {
+                        reject(new Error(responseBody.error?.message || "Cloudinary could not upload the video."));
+                        return;
+                    }
+                    resolve(responseBody);
+                });
+                request.addEventListener("error", () => reject(new Error("The video upload could not reach Cloudinary.")));
+                request.send(payload);
+            });
         }
 
         async function uploadInChunks(file, signature) {
@@ -66,14 +91,18 @@
 
             for (let start = 0; start < file.size; start += CHUNK_SIZE) {
                 const end = Math.min(start + CHUNK_SIZE, file.size);
-                const percentage = Math.round((start / file.size) * 100);
-                status.textContent = `Uploading ${friendlySize(file.size)} directly to Cloudinary… ${percentage}%`;
+                status.textContent = `Uploading ${friendlySize(file.size)} directly to Cloudinary…`;
                 uploaded = await sendUpload(
                     createPayload(file.slice(start, end, file.type), signature),
                     signature,
                     {
-                        "Content-Range": `bytes ${start}-${end - 1}/${file.size}`,
-                        "X-Unique-Upload-Id": uploadId,
+                        headers: {
+                            "Content-Range": `bytes ${start}-${end - 1}/${file.size}`,
+                            "X-Unique-Upload-Id": uploadId,
+                        },
+                        onProgress: (chunkProgress) => {
+                            setProgress((start + chunkProgress * (end - start)) / file.size);
+                        },
                     },
                 );
             }
@@ -89,6 +118,7 @@
                 throw new Error("The video must be 250 MB or smaller.");
             }
 
+            setProgress(0);
             status.textContent = "Preparing secure upload…";
             const signatureResponse = await fetch(signatureUrl, {
                 method: "POST",
@@ -101,10 +131,13 @@
             status.textContent = `Uploading ${friendlySize(file.size)} directly to Cloudinary…`;
             const uploaded = file.size > 100 * 1024 * 1024
                 ? await uploadInChunks(file, signature)
-                : await sendUpload(createPayload(file, signature), signature);
+                : await sendUpload(createPayload(file, signature), signature, {
+                    onProgress: setProgress,
+                });
             if (!uploaded.public_id) throw new Error("Cloudinary did not return a video reference.");
 
             target.value = uploaded.public_id;
+            setProgress(1);
             status.textContent = `Uploaded ${friendlySize(file.size)}. Save this project to publish the video.`;
             remove.hidden = false;
         }
@@ -120,6 +153,7 @@
             } catch (error) {
                 target.value = "";
                 picker.value = "";
+                setProgress(0, false);
                 status.textContent = error.message || "The upload failed. Please try again.";
             } finally {
                 uploadInProgress = false;
@@ -131,6 +165,7 @@
             target.value = "";
             picker.value = "";
             remove.hidden = true;
+            setProgress(0, false);
             status.textContent = "The video will be removed when you save this project.";
         });
 

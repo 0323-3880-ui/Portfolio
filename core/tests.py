@@ -136,6 +136,7 @@ class UploadValidationTests(TestCase):
         # visible or Django Admin hides the picker along with the hidden input.
         self.assertFalse(field.is_hidden)
         self.assertIn('data-direct-video-file', field.as_widget())
+        self.assertIn('data-direct-video-progress', field.as_widget())
 
     def test_video_editing_project_requires_a_uploaded_video(self):
         form = DirectCloudinaryProjectForm(

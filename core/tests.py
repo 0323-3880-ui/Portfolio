@@ -137,6 +137,18 @@ class UploadValidationTests(TestCase):
         self.assertFalse(field.is_hidden)
         self.assertIn('data-direct-video-file', field.as_widget())
 
+    def test_video_editing_project_requires_a_uploaded_video(self):
+        form = DirectCloudinaryProjectForm(
+            data={
+                "title": "Video edit without a file",
+                "description": "This should not silently save without its video.",
+                "category": Project.Category.VIDEO_EDITING,
+            }
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("file", form.errors)
+
     def test_project_rejects_an_unapproved_file_extension(self):
         project = Project(
             title="Unsafe upload",

@@ -25,6 +25,8 @@
         const picker = control.querySelector("[data-direct-video-file]");
         const status = control.querySelector("[data-direct-video-status]");
         const remove = control.querySelector("[data-direct-video-remove]");
+        const form = target.closest("form");
+        let uploadInProgress = false;
 
         function updateVideoStatus() {
             row.hidden = false;
@@ -110,6 +112,7 @@
             if (!file) return;
             picker.disabled = true;
             remove.hidden = true;
+            uploadInProgress = true;
             try {
                 await upload(file);
             } catch (error) {
@@ -117,6 +120,7 @@
                 picker.value = "";
                 status.textContent = error.message || "The upload failed. Please try again.";
             } finally {
+                uploadInProgress = false;
                 picker.disabled = false;
             }
         });
@@ -129,6 +133,24 @@
         });
 
         category?.addEventListener("change", updateVideoStatus);
+        form?.addEventListener("submit", (event) => {
+            if (uploadInProgress) {
+                event.preventDefault();
+                status.textContent = "The video is still uploading. Wait for the upload confirmation before saving.";
+                return;
+            }
+
+            if (picker.files.length && !target.value) {
+                event.preventDefault();
+                status.textContent = "The video did not finish uploading. Choose it again and wait for confirmation.";
+                return;
+            }
+
+            if (category?.value === "video-editing" && !target.value) {
+                event.preventDefault();
+                status.textContent = "Choose a video and wait for the upload confirmation before saving this video project.";
+            }
+        });
         updateVideoStatus();
     }
 

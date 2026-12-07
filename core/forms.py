@@ -61,6 +61,18 @@ class DirectCloudinaryProjectForm(forms.ModelForm):
         model = Project
         fields = "__all__"
 
+    def clean(self):
+        cleaned_data = super().clean()
+        is_video_edit = cleaned_data.get("category") == Project.Category.VIDEO_EDITING
+        uploaded_video = cleaned_data.get("file") or getattr(self.instance.file, "name", "")
+
+        if is_video_edit and not uploaded_video:
+            self.add_error(
+                "file",
+                "Upload a video and wait for the “Uploaded … Save this project” confirmation before saving.",
+            )
+        return cleaned_data
+
 
 class ProjectCommentForm(forms.ModelForm):
     # Kept invisible for people. Bots that fill it are silently discarded.

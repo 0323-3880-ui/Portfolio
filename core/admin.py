@@ -31,7 +31,7 @@ class ProjectAdmin(admin.ModelAdmin):
     class Media:
         # Version the URL so a browser cannot keep an older uploader after a
         # deployment. The old script cannot operate the server-rendered picker.
-        js = ("/static/core/js/admin-direct-video-upload.js?v=20261207",)
+        js = ("/static/core/js/admin-direct-video-upload.js?v=20261207-2",)
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)

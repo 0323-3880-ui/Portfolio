@@ -17,6 +17,7 @@ admin.site.index_title = "Content management"
 
 urlpatterns = [
     path("", include(two_factor_urlpatterns)),
+    path("admin/direct-video-uploader.js", admin.site.admin_view(views.admin_direct_video_uploader), name="admin_direct_video_uploader"),
     path("admin/cloudinary-video-signature/", admin.site.admin_view(views.cloudinary_video_signature), name="cloudinary_video_signature"),
     path("admin/", admin.site.urls),
     path("", include("core.urls")),

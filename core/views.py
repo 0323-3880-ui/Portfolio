@@ -1,12 +1,13 @@
 import secrets
 import time
+from pathlib import Path
 
 from django.conf import settings
 from django.contrib import messages
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .forms import ProjectCommentForm
 from .models import Credentials, Project, ProjectComment
@@ -16,6 +17,15 @@ COMMENT_HISTORY_SESSION_KEY = "project_comment_history"
 GUEST_NAME_SESSION_KEY = "portfolio_guest_name"
 COMMENT_LIMIT = 3
 COMMENT_WINDOW_SECONDS = 300
+
+
+@require_GET
+def admin_direct_video_uploader(request):
+    """Serve the protected admin uploader without static-file cache delays."""
+    script_path = Path(settings.BASE_DIR) / "static" / "core" / "js" / "admin-direct-video-upload.js"
+    response = HttpResponse(script_path.read_text(encoding="utf-8"), content_type="application/javascript; charset=utf-8")
+    response["Cache-Control"] = "no-store, max-age=0"
+    return response
 
 
 @require_POST

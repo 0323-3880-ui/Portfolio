@@ -175,6 +175,20 @@ class UploadValidationTests(TestCase):
 
         self.assertTrue(form.is_valid(), form.errors)
 
+    def test_completed_cloudinary_video_id_is_saved_without_javascript(self):
+        form = DirectCloudinaryProjectForm(
+            data={
+                "title": "Recovered video",
+                "description": "A completed Cloudinary upload can be attached manually.",
+                "category": Project.Category.VIDEO_EDITING,
+                "cloudinary_video_id": "portfolio/video/recovered-reel",
+            }
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
+        project = form.save()
+        self.assertEqual(project.file.name, "portfolio/video/recovered-reel")
+
     def test_project_rejects_an_unapproved_file_extension(self):
         project = Project(
             title="Unsafe upload",

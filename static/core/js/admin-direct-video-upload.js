@@ -34,7 +34,7 @@
 
         const picker = control.querySelector("[data-direct-video-file]");
         const status = control.querySelector("[data-direct-video-status]");
-        const reference = control.querySelector("[data-direct-video-reference]");
+        const reference = document.querySelector("#id_cloudinary_video_id");
         const remove = control.querySelector("[data-direct-video-remove]");
         let operationInProgress = false;
         let publishedProject = null;
@@ -174,8 +174,8 @@
         });
 
         // A completed upload can be recovered even if the browser was closed
-        // before its automatic attach request completed. The actual form value
-        // remains hidden so Django only receives the validated public ID.
+        // before its automatic attach request completed. This is a real Django
+        // form field, so it also works when this JavaScript is unavailable.
         if (reference) {
             reference.addEventListener("input", () => {
                 const publicId = reference.value.trim();

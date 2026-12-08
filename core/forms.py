@@ -19,26 +19,17 @@ class DirectCloudinaryVideoWidget(forms.Widget):
         hidden_input = forms.HiddenInput().render(name, value, attrs, renderer)
         input_id = (attrs or {}).get("id", f"id_{name}")
         picker_id = f"{input_id}-picker"
-        reference_id = f"{input_id}-reference"
         return format_html(
             '{}<div class="direct-video-upload" data-direct-video-upload>'
             '<label for="{}"><strong>Video file (optional)</strong></label>'
             '<input id="{}" type="file" accept="video/mp4,video/webm,.mp4,.webm" data-direct-video-file>'
             '<p class="help" data-direct-video-status>Select an MP4 or WebM video (maximum 250 MB). '
             'The project is published first; the video attaches after its Cloudinary upload completes.</p>'
-            '<label for="{}"><strong>Cloudinary video ID (fallback)</strong></label>'
-            '<input id="{}" type="text" value="{}" data-direct-video-reference '
-            'placeholder="portfolio/video/your-video" autocomplete="off">'
-            '<p class="help">Use this only when a completed Cloudinary video needs to be attached manually. '
-            'Copy the asset\'s Public ID from Cloudinary.</p>'
             '<button type="button" class="button" data-direct-video-remove hidden>Remove selected video</button>'
             '</div>',
             hidden_input,
             picker_id,
             picker_id,
-            reference_id,
-            reference_id,
-            value or "",
         )
 
 
@@ -65,10 +56,44 @@ class DirectCloudinaryProjectForm(forms.ModelForm):
     # The browser uploads the bytes directly to Cloudinary. Django receives only
     # the resulting public ID, keeping Vercel's request body out of the path.
     file = CloudinaryVideoReferenceField()
+    cloudinary_video_id = forms.CharField(
+        required=False,
+        label="Cloudinary video ID (fallback)",
+        help_text=(
+            "Only use this to attach a video that already completed uploading to Cloudinary. "
+            "Paste its full Public ID, beginning with portfolio/video/."
+        ),
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "portfolio/video/your-video",
+                "autocomplete": "off",
+            }
+        ),
+    )
 
     class Meta:
         model = Project
         fields = "__all__"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.file:
+            self.fields["cloudinary_video_id"].initial = self.instance.file.name
+
+    def clean(self):
+        cleaned_data = super().clean()
+        public_id = (cleaned_data.get("cloudinary_video_id") or "").strip()
+        if public_id:
+            if not public_id.startswith("portfolio/video/"):
+                self.add_error(
+                    "cloudinary_video_id",
+                    "Paste the full Cloudinary Public ID beginning with portfolio/video/.",
+                )
+            else:
+                # This is a normal ModelForm field, rather than a value that
+                # relies on JavaScript copying text into a hidden input.
+                cleaned_data["file"] = public_id
+        return cleaned_data
 
 class ProjectCommentForm(forms.ModelForm):
     # Kept invisible for people. Bots that fill it are silently discarded.

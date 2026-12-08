@@ -24,7 +24,10 @@ class ProjectAdmin(admin.ModelAdmin):
     ordering = ("-created_at",)
     inlines = (ProjectImageInline,)
     fieldsets = (
-        ("Project overview", {"fields": ("title", "category", "thumbnail", "file", "description")} ),
+        (
+            "Project overview",
+            {"fields": ("title", "category", "thumbnail", "file", "cloudinary_video_id", "description")},
+        ),
         ("Record", {"fields": ("created_at",)}),
     )
 

@@ -24,7 +24,7 @@ class DirectCloudinaryVideoWidget(forms.Widget):
             '<label for="{}"><strong>Video file (optional)</strong></label>'
             '<input id="{}" type="file" accept="video/mp4,video/webm,.mp4,.webm" data-direct-video-file>'
             '<p class="help" data-direct-video-status>Select an MP4 or WebM video (maximum 250 MB). '
-            'It uploads securely to Cloudinary before you save this project.</p>'
+            'It uploads securely to Cloudinary when you save this project.</p>'
             '<div data-direct-video-progress-wrap hidden style="align-items:center; display:flex; gap:.65rem; margin:.65rem 0;">'
             '<progress data-direct-video-progress max="100" value="0" style="height:1rem; width:16rem;"></progress>'
             '<strong data-direct-video-percent aria-live="polite">0%</strong>'
@@ -73,7 +73,7 @@ class DirectCloudinaryProjectForm(forms.ModelForm):
         if is_video_edit and not uploaded_video:
             self.add_error(
                 "file",
-                "Upload a video and wait for the “Uploaded … Save this project” confirmation before saving.",
+                "Choose a video and save this project to upload and publish it.",
             )
         return cleaned_data
 

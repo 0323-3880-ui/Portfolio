@@ -30,8 +30,10 @@
         const percent = control.querySelector("[data-direct-video-percent]");
         const form = target.closest("form");
         let uploadInProgress = false;
+        let uploadedCurrentSelection = false;
+        let pendingSubmitter = null;
 
-        status.textContent = "Upload control ready. Select an MP4 or WebM video (maximum 250 MB).";
+        status.textContent = "Choose an MP4 or WebM video (maximum 250 MB), then save this project to upload it.";
 
         function setProgress(value, visible = true) {
             const percentage = Math.max(0, Math.min(100, Math.round(value * 100)));
@@ -42,7 +44,7 @@
 
         function updateVideoStatus() {
             row.hidden = false;
-            if (target.value) {
+            if (target.value && !picker.files.length) {
                 status.textContent = "A video is already attached. Choose a new file to replace it.";
                 remove.hidden = false;
             }
@@ -138,54 +140,77 @@
 
             target.value = uploaded.public_id;
             setProgress(1);
-            status.textContent = `Uploaded ${friendlySize(file.size)}. Save this project to publish the video.`;
+            status.textContent = `Uploaded ${friendlySize(file.size)}. Saving this project...`;
             remove.hidden = false;
         }
 
-        picker.addEventListener("change", async () => {
+        picker.addEventListener("change", () => {
             const [file] = picker.files;
             if (!file) return;
-            picker.disabled = true;
+            const extension = `.${file.name.split(".").pop().toLowerCase()}`;
+            uploadedCurrentSelection = false;
+            target.value = "";
             remove.hidden = true;
-            uploadInProgress = true;
-            try {
-                await upload(file);
-            } catch (error) {
-                target.value = "";
+            setProgress(0, false);
+
+            if (!VIDEO_EXTENSIONS.includes(extension)) {
                 picker.value = "";
-                setProgress(0, false);
-                status.textContent = error.message || "The upload failed. Please try again.";
-            } finally {
-                uploadInProgress = false;
-                picker.disabled = false;
+                status.textContent = "Choose an MP4 or WebM video.";
+                return;
             }
+            if (file.size > MAX_VIDEO_SIZE) {
+                picker.value = "";
+                status.textContent = "The video must be 250 MB or smaller.";
+                return;
+            }
+
+            status.textContent = `${file.name} (${friendlySize(file.size)}) is ready. Click Save to upload and publish it.`;
         });
 
         remove.addEventListener("click", () => {
             target.value = "";
             picker.value = "";
+            uploadedCurrentSelection = false;
             remove.hidden = true;
             setProgress(0, false);
             status.textContent = "The video will be removed when you save this project.";
         });
 
         category?.addEventListener("change", updateVideoStatus);
-        form?.addEventListener("submit", (event) => {
+        form?.addEventListener("submit", async (event) => {
             if (uploadInProgress) {
                 event.preventDefault();
-                status.textContent = "The video is still uploading. Wait for the upload confirmation before saving.";
+                status.textContent = "The video is uploading. This project will save automatically when it is complete.";
                 return;
             }
 
-            if (picker.files.length && !target.value) {
+            const [selectedFile] = picker.files;
+            if (selectedFile && !uploadedCurrentSelection) {
                 event.preventDefault();
-                status.textContent = "The video did not finish uploading. Choose it again and wait for confirmation.";
+                pendingSubmitter = event.submitter;
+                uploadInProgress = true;
+                picker.disabled = true;
+                try {
+                    await upload(selectedFile);
+                    uploadedCurrentSelection = true;
+                    uploadInProgress = false;
+                    picker.disabled = false;
+                    form.requestSubmit(pendingSubmitter || undefined);
+                } catch (error) {
+                    target.value = "";
+                    uploadedCurrentSelection = false;
+                    setProgress(0, false);
+                    status.textContent = error.message || "The upload failed. Please try saving again.";
+                } finally {
+                    uploadInProgress = false;
+                    picker.disabled = false;
+                }
                 return;
             }
 
             if (category?.value === "video-editing" && !target.value) {
                 event.preventDefault();
-                status.textContent = "Choose a video and wait for the upload confirmation before saving this video project.";
+                status.textContent = "Choose a video before saving this video project.";
             }
         });
         updateVideoStatus();

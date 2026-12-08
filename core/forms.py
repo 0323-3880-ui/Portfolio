@@ -1,7 +1,7 @@
 from django import forms
 from django.utils.html import format_html
 
-from .models import Project, ProjectComment
+from .models import Project, ProjectComment, is_cloudinary_public_id
 
 
 class DirectCloudinaryVideoWidget(forms.Widget):
@@ -48,7 +48,7 @@ class CloudinaryVideoReferenceField(forms.CharField):
 
     def validate(self, value):
         super().validate(value)
-        if value and not value.startswith("portfolio/video/"):
+        if value and not is_cloudinary_public_id(value):
             raise forms.ValidationError(self.error_messages["invalid_reference"], code="invalid_reference")
 
 
@@ -61,11 +61,11 @@ class DirectCloudinaryProjectForm(forms.ModelForm):
         label="Cloudinary video ID (fallback)",
         help_text=(
             "Only use this to attach a video that already completed uploading to Cloudinary. "
-            "Paste its full Public ID, beginning with portfolio/video/."
+            "Paste its exact Public ID from Cloudinary (for example, Comp_1_1)."
         ),
         widget=forms.TextInput(
             attrs={
-                "placeholder": "portfolio/video/your-video",
+                "placeholder": "Comp_1_1",
                 "autocomplete": "off",
             }
         ),
@@ -84,10 +84,10 @@ class DirectCloudinaryProjectForm(forms.ModelForm):
         cleaned_data = super().clean()
         public_id = (cleaned_data.get("cloudinary_video_id") or "").strip()
         if public_id:
-            if not public_id.startswith("portfolio/video/"):
+            if not is_cloudinary_public_id(public_id):
                 self.add_error(
                     "cloudinary_video_id",
-                    "Paste the full Cloudinary Public ID beginning with portfolio/video/.",
+                    "Paste the exact Cloudinary Public ID, not a delivery URL.",
                 )
             else:
                 # This is a normal ModelForm field, rather than a value that

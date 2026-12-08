@@ -181,13 +181,13 @@ class UploadValidationTests(TestCase):
                 "title": "Recovered video",
                 "description": "A completed Cloudinary upload can be attached manually.",
                 "category": Project.Category.VIDEO_EDITING,
-                "cloudinary_video_id": "portfolio/video/recovered-reel",
+                "cloudinary_video_id": "Comp_1_1",
             }
         )
 
         self.assertTrue(form.is_valid(), form.errors)
         project = form.save()
-        self.assertEqual(project.file.name, "portfolio/video/recovered-reel")
+        self.assertEqual(project.file.name, "Comp_1_1")
 
     def test_project_rejects_an_unapproved_file_extension(self):
         project = Project(
@@ -265,9 +265,9 @@ class AdminVideoUploadWorkflowTests(TestCase):
         project = Project.objects.get(pk=payload["project_id"])
         self.assertFalse(bool(project.file))
 
-        attach_response = self.client.post(payload["attach_url"], {"public_id": "portfolio/video/example-reel"})
+        attach_response = self.client.post(payload["attach_url"], {"public_id": "Comp_1_1"})
 
         self.assertEqual(attach_response.status_code, 200, attach_response.content)
         project.refresh_from_db()
-        self.assertEqual(project.file.name, "portfolio/video/example-reel")
+        self.assertEqual(project.file.name, "Comp_1_1")
         self.assertContains(self.client.get(payload["work_url"]), "project-video-layout")

@@ -183,7 +183,7 @@
                 if (publicId) {
                     picker.value = "";
                     remove.hidden = false;
-                    status.textContent = "Cloudinary video ID ready. Click Save to attach it to this project.";
+                    status.textContent = "Cloudinary Public ID ready. Click Save to attach it to this project.";
                 }
             });
         }

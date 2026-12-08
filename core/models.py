@@ -1,10 +1,24 @@
 from pathlib import Path
+import re
 
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.db import models
 
 from .storage import CloudinaryVideoStorage
+
+
+_CLOUDINARY_PUBLIC_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_./-]{0,199}$")
+
+
+def is_cloudinary_public_id(value: object) -> bool:
+    """Allow a Cloudinary public ID, not a delivery URL or filesystem path."""
+    public_id = str(value or "")
+    return bool(
+        _CLOUDINARY_PUBLIC_ID.fullmatch(public_id)
+        and not public_id.startswith(("/", "."))
+        and ".." not in public_id
+    )
 
 
 def validate_upload(file, *, extensions: set[str], max_size: int, label: str) -> None:
@@ -18,10 +32,11 @@ def validate_upload(file, *, extensions: set[str], max_size: int, label: str) ->
 
 
 def validate_project_video(file) -> None:
-    # Direct browser uploads store Cloudinary's extension-free public ID in the
-    # FileField. The signed admin endpoint only creates IDs in this namespace.
+    # Direct browser uploads store Cloudinary's public ID in the FileField.
+    # With dynamic folders, an asset can be located in portfolio/video while
+    # its public ID is simply e.g. "Comp_1_1".
     reference = str(getattr(file, "name", file) or "")
-    if reference.startswith("portfolio/video/"):
+    if (isinstance(file, str) or getattr(file, "_committed", False)) and is_cloudinary_public_id(reference):
         return
     validate_upload(file, extensions={".mp4", ".webm"}, max_size=250 * 1024 * 1024, label="Project media")
 

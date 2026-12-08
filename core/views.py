@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .forms import DirectCloudinaryProjectForm, ProjectCommentForm
-from .models import Credentials, Project, ProjectComment
+from .models import Credentials, Project, ProjectComment, is_cloudinary_public_id
 from .storage import configure_cloudinary
 
 
@@ -95,7 +95,7 @@ def admin_project_create_draft(request):
 def admin_project_attach_video(request, pk):
     """Attach a completed, signed Cloudinary upload to a saved project."""
     public_id = request.POST.get("public_id", "").strip()
-    if not public_id.startswith("portfolio/video/"):
+    if not is_cloudinary_public_id(public_id):
         return JsonResponse({"error": "The uploaded video reference is invalid."}, status=400)
 
     project = get_object_or_404(Project, pk=pk)

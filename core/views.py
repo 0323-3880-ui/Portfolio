@@ -4,6 +4,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.staticfiles import finders
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -21,10 +22,19 @@ COMMENT_WINDOW_SECONDS = 300
 
 @require_GET
 def admin_direct_video_uploader(request):
-    """Serve the protected admin uploader without static-file cache delays."""
-    script_path = Path(settings.BASE_DIR) / "static" / "core" / "js" / "admin-direct-video-upload.js"
+    """Serve the admin uploader without stale static-file or auth redirects.
+
+    It has no credential or upload-signing capability by itself. The separate
+    signature endpoint is still admin-only, so making this file public lets an
+    authenticated admin page consistently attach its Save listener.
+    """
+    script_path = finders.find("core/js/admin-direct-video-upload.js")
+    if not script_path:
+        script_path = Path(settings.BASE_DIR) / "static" / "core" / "js" / "admin-direct-video-upload.js"
+    else:
+        script_path = Path(script_path)
     response = HttpResponse(script_path.read_text(encoding="utf-8"), content_type="application/javascript; charset=utf-8")
-    response["Cache-Control"] = "no-store, max-age=0"
+    response["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     return response
 
 

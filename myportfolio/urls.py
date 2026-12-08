@@ -17,7 +17,10 @@ admin.site.index_title = "Content management"
 
 urlpatterns = [
     path("", include(two_factor_urlpatterns)),
-    path("admin/direct-video-uploader.js", admin.site.admin_view(views.admin_direct_video_uploader), name="admin_direct_video_uploader"),
+    # This JavaScript contains no credentials. Keep it publicly reachable so
+    # Django Admin can always load its Save handler; the endpoint that creates
+    # upload signatures remains protected by admin.site.admin_view below.
+    path("admin/direct-video-uploader.js", views.admin_direct_video_uploader, name="admin_direct_video_uploader"),
     path("admin/cloudinary-video-signature/", admin.site.admin_view(views.cloudinary_video_signature), name="cloudinary_video_signature"),
     path("admin/", admin.site.urls),
     path("", include("core.urls")),

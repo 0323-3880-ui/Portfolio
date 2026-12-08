@@ -17,8 +17,10 @@ class PortfolioPageTests(TestCase):
     def test_admin_video_uploader_script_is_available_without_static_cache(self):
         response = self.client.get("/admin/direct-video-uploader.js")
 
-        self.assertEqual(response.status_code, 302)
-        self.assertTrue(response["Location"].startswith(reverse("admin:login")))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/javascript; charset=utf-8")
+        self.assertIn("no-store", response["Cache-Control"])
+        self.assertIn("initialiseDirectVideoUpload", response.content.decode())
 
     def test_projects_page_renders_saved_project_safely(self):
         project = Project.objects.create(

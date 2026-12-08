@@ -24,11 +24,7 @@ class DirectCloudinaryVideoWidget(forms.Widget):
             '<label for="{}"><strong>Video file (optional)</strong></label>'
             '<input id="{}" type="file" accept="video/mp4,video/webm,.mp4,.webm" data-direct-video-file>'
             '<p class="help" data-direct-video-status>Select an MP4 or WebM video (maximum 250 MB). '
-            'It uploads securely to Cloudinary when you save this project.</p>'
-            '<div data-direct-video-progress-wrap hidden style="align-items:center; display:flex; gap:.65rem; margin:.65rem 0;">'
-            '<progress data-direct-video-progress max="100" value="0" style="height:1rem; width:16rem;"></progress>'
-            '<strong data-direct-video-percent aria-live="polite">0%</strong>'
-            '</div>'
+            'The project is published first; the video attaches after its Cloudinary upload completes.</p>'
             '<button type="button" class="button" data-direct-video-remove hidden>Remove selected video</button>'
             '</div>',
             hidden_input,
@@ -64,19 +60,6 @@ class DirectCloudinaryProjectForm(forms.ModelForm):
     class Meta:
         model = Project
         fields = "__all__"
-
-    def clean(self):
-        cleaned_data = super().clean()
-        is_video_edit = cleaned_data.get("category") == Project.Category.VIDEO_EDITING
-        uploaded_video = cleaned_data.get("file") or getattr(self.instance.file, "name", "")
-
-        if is_video_edit and not uploaded_video:
-            self.add_error(
-                "file",
-                "Choose a video and save this project to upload and publish it.",
-            )
-        return cleaned_data
-
 
 class ProjectCommentForm(forms.ModelForm):
     # Kept invisible for people. Bots that fill it are silently discarded.

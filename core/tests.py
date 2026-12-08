@@ -144,10 +144,10 @@ class UploadValidationTests(TestCase):
         # visible or Django Admin hides the picker along with the hidden input.
         self.assertFalse(field.is_hidden)
         self.assertIn('data-direct-video-file', field.as_widget())
-        self.assertIn('data-direct-video-progress', field.as_widget())
-        self.assertIn("when you save this project", field.as_widget())
+        self.assertNotIn('data-direct-video-progress', field.as_widget())
+        self.assertIn("project is published first", field.as_widget())
 
-    def test_video_editing_project_requires_a_uploaded_video(self):
+    def test_video_editing_project_can_be_saved_before_its_video_finishes_uploading(self):
         form = DirectCloudinaryProjectForm(
             data={
                 "title": "Video edit without a file",
@@ -156,8 +156,7 @@ class UploadValidationTests(TestCase):
             }
         )
 
-        self.assertFalse(form.is_valid())
-        self.assertIn("file", form.errors)
+        self.assertTrue(form.is_valid(), form.errors)
 
     def test_project_rejects_an_unapproved_file_extension(self):
         project = Project(

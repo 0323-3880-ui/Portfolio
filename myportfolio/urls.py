@@ -22,6 +22,8 @@ urlpatterns = [
     # upload signatures remains protected by admin.site.admin_view below.
     path("admin/direct-video-uploader.js", views.admin_direct_video_uploader, name="admin_direct_video_uploader"),
     path("admin/cloudinary-video-signature/", admin.site.admin_view(views.cloudinary_video_signature), name="cloudinary_video_signature"),
+    path("admin/project-drafts/", admin.site.admin_view(views.admin_project_create_draft), name="admin_project_create_draft"),
+    path("admin/projects/<int:pk>/attach-video/", admin.site.admin_view(views.admin_project_attach_video), name="admin_project_attach_video"),
     path("admin/", admin.site.urls),
     path("", include("core.urls")),
 ]

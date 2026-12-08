@@ -37,6 +37,12 @@ class ProjectAdmin(admin.ModelAdmin):
         form = super().get_form(request, obj, **kwargs)
         if settings.CLOUDINARY_URL:
             form.base_fields["file"].widget.attrs["data-cloudinary-signature-url"] = reverse("cloudinary_video_signature")
+            if obj is None:
+                form.base_fields["file"].widget.attrs["data-project-create-url"] = reverse("admin_project_create_draft")
+            else:
+                form.base_fields["file"].widget.attrs["data-project-attach-url"] = reverse(
+                    "admin_project_attach_video", args=(obj.pk,)
+                )
         else:
             # Keep local development usable without a Cloudinary account.
             from django import forms

@@ -5,12 +5,13 @@ from pathlib import Path
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.staticfiles import finders
+from django.contrib.auth.decorators import permission_required
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from .forms import ProjectCommentForm
+from .forms import DirectCloudinaryProjectForm, ProjectCommentForm
 from .models import Credentials, Project, ProjectComment
 
 
@@ -65,6 +66,40 @@ def cloudinary_video_signature(request):
             "timestamp": timestamp,
         }
     )
+
+
+@require_POST
+@permission_required("core.add_project", raise_exception=True)
+def admin_project_create_draft(request):
+    """Create the project now; its video is attached after direct upload."""
+    form = DirectCloudinaryProjectForm(request.POST, request.FILES)
+    if not form.is_valid():
+        return JsonResponse({"errors": form.errors.get_json_data()}, status=400)
+
+    project = form.save()
+    return JsonResponse(
+        {
+            "project_id": project.pk,
+            "attach_url": reverse("admin_project_attach_video", args=(project.pk,)),
+            "change_url": reverse("admin:core_project_change", args=(project.pk,)),
+            "work_url": reverse("project_detail", args=(project.pk,)),
+        },
+        status=201,
+    )
+
+
+@require_POST
+@permission_required("core.change_project", raise_exception=True)
+def admin_project_attach_video(request, pk):
+    """Attach a completed, signed Cloudinary upload to a saved project."""
+    public_id = request.POST.get("public_id", "").strip()
+    if not public_id.startswith("portfolio/video/"):
+        return JsonResponse({"error": "The uploaded video reference is invalid."}, status=400)
+
+    project = get_object_or_404(Project, pk=pk)
+    project.file = public_id
+    project.save(update_fields=["file"])
+    return JsonResponse({"ok": True, "work_url": reverse("project_detail", args=(project.pk,))})
 
 
 def home(request):

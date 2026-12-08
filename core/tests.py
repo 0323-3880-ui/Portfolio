@@ -1,7 +1,7 @@
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.exceptions import ValidationError
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from urllib.parse import parse_qs, urlparse
 
@@ -206,6 +206,13 @@ class UploadValidationTests(TestCase):
 
         with self.assertRaises(ValidationError):
             validate_project_video(OversizedVideo())
+
+    @override_settings(CLOUDINARY_URL="cloudinary://key:secret@demo")
+    def test_cloudinary_video_delivery_uses_a_browser_compatible_mp4(self):
+        project = Project(file="portfolio/video/compatible-reel")
+
+        self.assertIn("/video/upload/ac_aac,q_auto:good,vc_h264/", project.file.url)
+        self.assertTrue(project.file.url.endswith("/portfolio/video/compatible-reel.mp4"))
 
     def test_video_project_can_optionally_include_gallery_images(self):
         video_project = Project.objects.create(

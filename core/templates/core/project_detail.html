@@ -9,8 +9,8 @@
     <div class="container project-video-layout">
         <div class="project-video-media">
             {% if project.file %}
-                <video controls preload="metadata"{% if project.thumbnail %} poster="{{ project.thumbnail.url }}"{% endif %} aria-label="{{ project.title }} video">
-                    <source src="{{ project.file.url }}">
+                <video controls playsinline preload="metadata"{% if project.thumbnail %} poster="{{ project.thumbnail.url }}"{% endif %} aria-label="{{ project.title }} video">
+                    <source src="{{ project.file.url }}" type="video/mp4">
                     Your browser does not support embedded video.
                 </video>
             {% else %}

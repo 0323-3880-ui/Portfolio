@@ -13,6 +13,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from .forms import DirectCloudinaryProjectForm, ProjectCommentForm
 from .models import Credentials, Project, ProjectComment
+from .storage import configure_cloudinary
 
 
 COMMENT_HISTORY_SESSION_KEY = "project_comment_history"
@@ -49,10 +50,11 @@ def cloudinary_video_signature(request):
     if not settings.CLOUDINARY_URL:
         return JsonResponse({"error": "Cloudinary is not configured."}, status=503)
 
-    import cloudinary
     import cloudinary.utils
 
-    cloudinary.config(cloudinary_url=settings.CLOUDINARY_URL, secure=True)
+    configure_cloudinary()
+    import cloudinary
+
     configuration = cloudinary.config()
     timestamp = int(time.time())
     params = {"folder": "portfolio/video", "timestamp": timestamp}

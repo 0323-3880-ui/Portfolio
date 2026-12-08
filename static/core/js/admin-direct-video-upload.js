@@ -34,6 +34,7 @@
 
         const picker = control.querySelector("[data-direct-video-file]");
         const status = control.querySelector("[data-direct-video-status]");
+        const reference = control.querySelector("[data-direct-video-reference]");
         const remove = control.querySelector("[data-direct-video-remove]");
         let operationInProgress = false;
         let publishedProject = null;
@@ -161,6 +162,7 @@
             const file = selectedFile();
             if (!file) return;
             target.value = "";
+            if (reference) reference.value = "";
             remove.hidden = true;
             try {
                 validateFile(file);
@@ -171,9 +173,25 @@
             }
         });
 
+        // A completed upload can be recovered even if the browser was closed
+        // before its automatic attach request completed. The actual form value
+        // remains hidden so Django only receives the validated public ID.
+        if (reference) {
+            reference.addEventListener("input", () => {
+                const publicId = reference.value.trim();
+                target.value = publicId;
+                if (publicId) {
+                    picker.value = "";
+                    remove.hidden = false;
+                    status.textContent = "Cloudinary video ID ready. Click Save to attach it to this project.";
+                }
+            });
+        }
+
         remove.addEventListener("click", () => {
             target.value = "";
             picker.value = "";
+            if (reference) reference.value = "";
             remove.hidden = true;
             status.textContent = "The video will be removed when you save this project.";
         });

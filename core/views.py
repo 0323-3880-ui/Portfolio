@@ -176,10 +176,15 @@ def project_detail(request, pk):
             "images": project.images.all(),
             "comment_form": form,
             "comments": project.comments.filter(is_approved=True),
-            # A saved video is the reliable signal for the video presentation.
-            # Category controls filtering only, so a project still plays if its
-            # category was left on Development while it was being added.
-            "is_video_project": bool(project.file),
+            # A video-editing project is published before its browser upload
+            # completes. Keep its video presentation during that brief state
+            # instead of showing the development gallery placeholder.
+            "is_video_project": (
+                project.category == Project.Category.VIDEO_EDITING or bool(project.file)
+            ),
+            "video_is_uploading": (
+                project.category == Project.Category.VIDEO_EDITING and not bool(project.file)
+            ),
         },
     )
 

@@ -61,6 +61,9 @@ h1,h2,h3,p { margin-top:0; } h1,h2,h3 { letter-spacing:-.055em; line-height:.98;
 .project-video-layout { align-items:center; display:grid; gap:clamp(2.5rem,6vw,7rem); grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr); }
 .project-video-media { background:#010302; border:1px solid rgba(143,241,226,.2); box-shadow:0 25px 70px rgba(0,0,0,.28); min-width:0; overflow:hidden; }
 .project-video-media video { aspect-ratio:16/9; display:block; height:auto; width:100%; }
+.project-video-pending { align-items:center; aspect-ratio:16/9; background:radial-gradient(circle at 50% 45%,rgba(21,105,92,.38),transparent 48%),#03100e; color:#b8cbc6; display:flex; flex-direction:column; justify-content:center; padding:2rem; text-align:center; }
+.project-video-pending span { color:var(--accent); font-size:.76rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+.project-video-pending p { line-height:1.6; margin:1rem 0 0; max-width:28rem; }
 .project-video-copy { max-width:650px; }
 .project-video-copy .back-link { margin-bottom:2rem; }
 .project-comments-section { background:#04110f; border-top:1px solid var(--line); }

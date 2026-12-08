@@ -8,10 +8,17 @@
 <section class="project-video-hero">
     <div class="container project-video-layout">
         <div class="project-video-media">
-            <video controls preload="metadata"{% if project.thumbnail %} poster="{{ project.thumbnail.url }}"{% endif %} aria-label="{{ project.title }} video">
-                <source src="{{ project.file.url }}">
-                Your browser does not support embedded video.
-            </video>
+            {% if project.file %}
+                <video controls preload="metadata"{% if project.thumbnail %} poster="{{ project.thumbnail.url }}"{% endif %} aria-label="{{ project.title }} video">
+                    <source src="{{ project.file.url }}">
+                    Your browser does not support embedded video.
+                </video>
+            {% else %}
+                <div class="project-video-pending" role="status">
+                    <span>Video upload in progress</span>
+                    <p>This project is published. Its video will appear here as soon as Cloudinary finishes processing it.</p>
+                </div>
+            {% endif %}
         </div>
         <div class="project-video-copy">
             <a class="back-link" href="{% url 'projects' %}"><span aria-hidden="true">&larr;</span> All projects</a>

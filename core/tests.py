@@ -1,8 +1,12 @@
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.exceptions import ValidationError
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from urllib.parse import parse_qs, urlparse
+
+from django_otp import DEVICE_ID_SESSION_KEY
+from django_otp.plugins.otp_static.models import StaticDevice
 
 from .forms import DirectCloudinaryProjectForm
 from .models import Credentials, Project, ProjectComment, ProjectImage, validate_project_video
@@ -81,6 +85,19 @@ class PortfolioPageTests(TestCase):
         response = self.client.get(reverse("project_detail", args=[project.pk]))
 
         self.assertContains(response, "project-video-layout")
+        self.assertNotContains(response, "Gallery coming soon.")
+
+    def test_video_project_without_an_attached_file_shows_uploading_state(self):
+        project = Project.objects.create(
+            title="Uploading reel",
+            description="A video project awaiting its direct Cloudinary upload.",
+            category=Project.Category.VIDEO_EDITING,
+        )
+
+        response = self.client.get(reverse("project_detail", args=[project.pk]))
+
+        self.assertContains(response, "project-video-layout")
+        self.assertContains(response, "Video upload in progress")
         self.assertNotContains(response, "Gallery coming soon.")
 
     def test_guests_can_submit_moderated_project_comments(self):
@@ -198,3 +215,38 @@ class UploadValidationTests(TestCase):
         )
         with self.assertRaises(ValidationError):
             credential.full_clean()
+
+
+class AdminVideoUploadWorkflowTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_superuser(
+            username="video-admin", email="video-admin@example.com", password="test-password-123"
+        )
+        device = StaticDevice.objects.create(user=self.user, name="test-device")
+        self.client.force_login(self.user)
+        session = self.client.session
+        session[DEVICE_ID_SESSION_KEY] = device.persistent_id
+        session.save()
+
+    def test_project_is_published_then_receives_its_cloudinary_video(self):
+        create_response = self.client.post(
+            reverse("admin_project_create_draft"),
+            {
+                "title": "Background upload video",
+                "description": "Published first, then linked to a completed Cloudinary upload.",
+                "category": Project.Category.VIDEO_EDITING,
+                "file": "",
+            },
+        )
+
+        self.assertEqual(create_response.status_code, 201, create_response.content)
+        payload = create_response.json()
+        project = Project.objects.get(pk=payload["project_id"])
+        self.assertFalse(bool(project.file))
+
+        attach_response = self.client.post(payload["attach_url"], {"public_id": "portfolio/video/example-reel"})
+
+        self.assertEqual(attach_response.status_code, 200, attach_response.content)
+        project.refresh_from_db()
+        self.assertEqual(project.file.name, "portfolio/video/example-reel")
+        self.assertContains(self.client.get(payload["work_url"]), "project-video-layout")

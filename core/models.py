@@ -52,7 +52,7 @@ def project_image_upload_to(instance, filename: str) -> str:
 
 class PortfolioItem(models.Model):
     title = models.CharField(max_length=100)
-    description = models.TextField(max_length=250)
+    description = models.TextField(max_length=500)
     link = models.URLField(validators=[URLValidator(schemes=["http", "https"])])
     created_at = models.DateTimeField(auto_now_add=True)
 

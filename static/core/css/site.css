@@ -391,3 +391,41 @@ body.is-header-hidden .site-header { opacity:1; pointer-events:auto; transform:n
     }
     .home-page .hero-portrait { min-height:0; }
 }
+
+/* Profile details: compact tags and highlights keep the longer profile scannable. */
+.profile-detail-section { border-top:1px solid var(--line); }
+.profile-section-grid { align-items:start; display:grid; gap:clamp(2.5rem,8vw,8rem); grid-template-columns:minmax(240px,.72fr) minmax(0,1.28fr); }
+.profile-section-heading { max-width:520px; }
+.profile-section-heading h2 { font-size:clamp(2.25rem,4.3vw,4.6rem); }
+.profile-section-heading > p:not(.eyebrow) { color:var(--muted); font-size:1.05rem; line-height:1.65; }
+.profile-section-heading-wide { margin-bottom:2.4rem; max-width:700px; }
+.technology-groups { display:grid; gap:1.4rem 2rem; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.technology-group { border-top:1px solid var(--line); padding-top:1rem; }
+.technology-group h3 { color:#dcebe7; font-size:1rem; letter-spacing:-.02em; }
+.technology-tags,.profile-tags-list { display:flex; flex-wrap:wrap; gap:.55rem; }
+.technology-tags span,.profile-tags-list span { background:#0b2420; border:1px solid rgba(39,229,203,.24); border-radius:99px; color:#cfe1dd; font-size:.74rem; font-weight:750; line-height:1.2; padding:.58rem .75rem; }
+.profile-tags-list { align-content:start; gap:.75rem; }
+.profile-tags-list span { color:var(--accent); font-size:.82rem; padding:.75rem .95rem; }
+.profile-highlight-grid { background:var(--line); border:1px solid var(--line); display:grid; gap:1px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.profile-highlight { background:#071714; min-width:0; padding:1.6rem; }
+.profile-highlight span { color:var(--accent); display:block; font-size:.7rem; font-weight:800; letter-spacing:.14em; margin-bottom:2rem; }
+.profile-highlight h3 { font-size:clamp(1.2rem,1.8vw,1.7rem); overflow-wrap:anywhere; }
+.profile-highlight p { color:var(--muted); line-height:1.6; margin-bottom:0; }
+.profile-contact-section { background:#021310; border-top:1px solid var(--line); }
+.profile-contact-layout { align-items:start; display:grid; gap:clamp(2.5rem,8vw,8rem); grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr); }
+.profile-contact-links { border-top:1px solid var(--line); }
+.profile-contact-links a { align-items:center; border-bottom:1px solid var(--line); display:flex; gap:1rem; justify-content:space-between; padding:1.15rem 0; text-decoration:none; }
+.profile-contact-links a:hover strong { color:var(--accent); }
+.profile-contact-links span { color:var(--muted); font-size:.72rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+.profile-contact-links strong { font-size:1rem; transition:color .2s ease; }
+.profile-contact-links b { color:var(--accent); margin-left:.55rem; }
+@media (max-width:850px) {
+    .profile-section-grid,.profile-contact-layout { grid-template-columns:1fr; }
+    .profile-section-heading { max-width:700px; }
+    .profile-highlight-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:640px) {
+    .technology-groups,.profile-highlight-grid { grid-template-columns:1fr; }
+    .profile-highlight span { margin-bottom:1.3rem; }
+    .profile-contact-links a { align-items:flex-start; flex-direction:column; gap:.35rem; }
+}
